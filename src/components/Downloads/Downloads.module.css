@@ -15,6 +15,9 @@
     linear-gradient(180deg, #eef6fb 0%, #ffffff 100%);
   --dl-grid-line: rgba(0, 120, 180, 0.07);
   --dl-radius: 16px;
+  /* Filled buttons and chips: white text on these blues is at least 4.8:1 */
+  --dl-fill: linear-gradient(135deg, #0077b6, #005f91);
+  --dl-fill-solid: #0077b6;
   color: var(--dl-text);
   background: var(--dl-surface);
 }
@@ -90,7 +93,7 @@
   transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, border-color 0.15s ease;
 }
 .buttonPrimary {
-  background: linear-gradient(135deg, #00a6f2, #0084c2);
+  background: var(--dl-fill);
   color: #fff !important;
   box-shadow: 0 6px 18px rgba(0, 140, 210, 0.3);
 }
@@ -109,7 +112,6 @@
 }
 .buttonMeta {
   font-weight: 400;
-  opacity: 0.8;
   font-size: 0.82rem;
 }
 
@@ -252,7 +254,7 @@
   gap: 0.9rem;
   padding: 0.9rem 1.1rem;
   border-radius: 14px;
-  background: linear-gradient(135deg, #00a6f2, #0084c2);
+  background: var(--dl-fill);
   color: #fff !important;
   text-decoration: none !important;
   box-shadow: 0 8px 22px rgba(0, 140, 210, 0.35);
@@ -274,7 +276,6 @@
   font-size: 1.05rem;
 }
 .bigButton small {
-  opacity: 0.85;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -460,8 +461,8 @@
   border-color: var(--dl-accent);
 }
 .chip[aria-pressed='true'] {
-  background: var(--dl-accent-strong);
-  border-color: var(--dl-accent-strong);
+  background: var(--dl-fill-solid);
+  border-color: var(--dl-fill-solid);
   color: #fff;
 }
 .chipCount {
@@ -775,6 +776,15 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.olderNotes {
+  margin: 0.2rem 0 0.4rem;
+  font-size: 0.88rem;
+  color: var(--dl-muted);
+}
+.olderNotes summary {
+  cursor: pointer;
+  color: var(--dl-text);
+}
 .olderVersion {
   font-weight: 600;
 }
@@ -1068,4 +1078,10 @@
   .dialog * {
     transition: none !important;
   }
+}
+
+.olderList li.olderNotesRow {
+  display: block;
+  background: none;
+  padding: 0.25rem 0.2rem 0;
 }

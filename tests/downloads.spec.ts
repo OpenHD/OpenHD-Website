@@ -162,3 +162,26 @@ test('a manufacturer filter whose boards are gone after a refresh falls back to 
   const shown = await page.getByRole('heading', {level: 3}).first().textContent();
   expect(images.some((i) => devices[i.device].name === shown && devices[i.device].manufacturer !== gone)).toBe(true);
 });
+
+test('older versions show their release title and notes once', async ({page}) => {
+  const board = boardsWith(2)[0];
+  test.skip(!board, 'needs a board with two versions');
+  const latest = newest(board);
+  const older = images.find((i) => i.device === board && i.version !== latest.version);
+  await page.route(IGOR, async (route) => {
+    const data = structuredClone(built);
+    data.catalog.releases = [
+      ...data.catalog.releases.filter((r: any) => r.version !== older.version),
+      {version: older.version, channel: 'stable', title: 'Older one', notes: 'Fixed the video\nNew radio settings', branch: null, release_date: older.release_date},
+    ];
+    await route.fulfill({json: data, headers: {'Access-Control-Allow-Origin': '*'}});
+  });
+  const response = page.waitForResponse(IGOR);
+  await page.goto(`/downloads#board-${board}`);
+  await response;
+  await page.getByRole('button', {name: /Older versions/}).click();
+  const summary = page.getByText(`OpenHD ${older.version}: Older one`);
+  await expect(summary).toHaveCount(1);
+  await summary.click();
+  await expect(page.getByText('New radio settings')).toBeVisible();
+});

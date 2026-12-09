@@ -223,8 +223,19 @@ export default function ImageBrowser({data}: {data: DownloadsData}) {
               </button>
               {showOlder && (
                 <ul className={styles.olderList}>
-                  {older.map((v) =>
-                    v.files.map(({image, label}) => (
+                  {older.map((v) => [
+                    (v.release?.title || v.release?.notes) && (
+                      <li key={`notes-${v.version}`} className={styles.olderNotesRow}>
+                        <details className={styles.olderNotes}>
+                          <summary>
+                            OpenHD {v.version}
+                            {v.release?.title ? `: ${v.release.title}` : ''}
+                          </summary>
+                          {v.release?.notes && <div className={styles.notesText}>{v.release.notes}</div>}
+                        </details>
+                      </li>
+                    ),
+                    ...v.files.map(({image, label}) => (
                       <li key={image.id}>
                         <span className={styles.olderVersion}>{v.version}</span>
                         <span className={styles.olderName}>
@@ -245,7 +256,7 @@ export default function ImageBrowser({data}: {data: DownloadsData}) {
                         )}
                       </li>
                     )),
-                  )}
+                  ])}
                 </ul>
               )}
             </div>

@@ -93,7 +93,9 @@ jobs:
     runs-on: ubuntu-latest
     concurrency:
       group: pages-deploy
-      cancel-in-progress: false
+      # Every waiting deploy keeps its place (default: a new one replaces the waiting one);
+      # one that waited behind a newer commit of its branch is skipped below
+      queue: max
     permissions:
       contents: write
     environment:
