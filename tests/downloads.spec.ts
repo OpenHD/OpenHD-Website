@@ -12,7 +12,9 @@ const boardsWith = (n: number) => [...new Set(images.map((i) => i.device))].filt
 const esc = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const newest = (device: string) => images.filter((i) => i.device === device).sort((a, b) => b.version.localeCompare(a.version, undefined, {numeric: true}))[0];
 
-const IGOR = 'https://igor.openhdfpv.org/api/site/downloads';
+// The Igor the build asked (IGOR_URL), as the page asks the same one
+const IGOR_BASE = (process.env.IGOR_URL || 'https://igor.openhdfpv.org').replace(/\/+$/, '');
+const IGOR = `${IGOR_BASE}/api/site/downloads`;
 const WINDOWS_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36';
 
 /** Igor as the browser sees it: a newer answer than the build, including a tester-only build that must not show */
@@ -21,7 +23,7 @@ function liveAnswer() {
   const iw = data.apps.find((a: any) => a.slug === 'imagewriter');
   const windows = iw.platforms.find((p: any) => p.slug === 'imagewriter-windows');
   windows.file = {slug: windows.slug, version: '9.9.9', channel: 'stable', releaseDate: '2026-12-01', filename: 'ImageWriter-9.9.9.exe',
-    size: 52_428_800, sha256: 'a'.repeat(64), url: 'https://igor.openhdfpv.org/download/file/x/ImageWriter-9.9.9.exe'};
+    size: 52_428_800, sha256: 'a'.repeat(64), url: `${IGOR_BASE}/download/file/x/ImageWriter-9.9.9.exe`};
   iw.latest = {version: '9.9.9', channel: 'stable', title: '', notes: '', releaseDate: '2026-12-01'};
   const nightly = {...data.catalog.images[0], id: 'nightly', version: '9.9.9-dev.1', channel: 'development'};
   data.catalog.images.push(nightly);
@@ -41,7 +43,9 @@ test('the ImageWriter for this system comes first, and the page takes newer data
   await page.goto('/downloads');
   const primary = page.getByRole('link', {name: /Download for Windows/});
   await expect(primary).toHaveAttribute('href', /ImageWriter-9\.9\.9\.exe$/);
-  await expect(page.getByText('Version 9.9.9 · recommended')).toBeVisible();
+  // Windows is newer than the other installers: the button names its version, the heading none
+  await expect(primary).toContainText('Version 9.9.9');
+  await expect(page.getByText('Installer · recommended')).toBeVisible();
   // Development builds are for invited testers only
   await expect(page.getByText('9.9.9-dev.1')).toHaveCount(0);
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

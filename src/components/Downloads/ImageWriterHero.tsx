@@ -40,7 +40,9 @@ export default function ImageWriterHero({data, onHelpWanted}: {data: DownloadsDa
   const boards = new Set(data.catalog.images.map((i) => i.device)).size;
 
   const picks = os ? recommended(list, os) : [];
-  const version = list.find((o) => o.file)?.file?.version;
+  // One version in the heading only when all installers have it; otherwise each download names its own
+  const versions = new Set(list.filter((o) => o.file).map((o) => o.file!.version));
+  const version = versions.size === 1 ? [...versions][0] : undefined;
   const mobile = os === 'android' || os === 'ios';
 
   return (
@@ -96,6 +98,7 @@ export default function ImageWriterHero({data, onHelpWanted}: {data: DownloadsDa
                   <span>
                     <strong>Download for {platform.label}</strong>
                     <small>
+                      {version ? '' : `Version ${file!.version} · `}
                       {file!.filename}
                       {file!.size ? ` · ${formatSize(file!.size)}` : ''}
                     </small>
