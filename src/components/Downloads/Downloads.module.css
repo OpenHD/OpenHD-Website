@@ -758,6 +758,23 @@
   border-radius: 10px;
   background: var(--dl-surface-2);
 }
+.olderSha {
+  grid-column: 2 / -1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.olderSha code {
+  font-size: 0.75rem;
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--dl-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .olderVersion {
   font-weight: 600;
 }
@@ -766,9 +783,8 @@
   flex-direction: column;
   min-width: 0;
   font-size: 0.9rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  /* Wraps: notes like "GND ONLY" must stay readable on phones */
+  overflow-wrap: anywhere;
 }
 .olderName small {
   color: var(--dl-muted);

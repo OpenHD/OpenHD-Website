@@ -237,6 +237,12 @@ export default function ImageBrowser({data}: {data: DownloadsData}) {
                         <a href={image.url} className={styles.olderDownload} aria-label={`Download OpenHD ${v.version} ${label}`}>
                           {formatSize(image.image_download_size)} <i className="fas fa-arrow-down" aria-hidden="true" />
                         </a>
+                        {image.extract_sha256 && (
+                          <span className={styles.olderSha}>
+                            <code title={image.extract_sha256}>SHA-256 {image.extract_sha256}</code>
+                            <CopyButton value={image.extract_sha256} label={`Copy SHA-256 of OpenHD ${v.version} ${label}`.trim()} />
+                          </span>
+                        )}
                       </li>
                     )),
                   )}

@@ -8,6 +8,8 @@ const built = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'build', 'do
 const snapshot = built as {catalog: {images: any[]; devices: any[]}; apps: any[]};
 const images: any[] = snapshot.catalog.images;
 const boardsWith = (n: number) => [...new Set(images.map((i) => i.device))].filter((d) => new Set(images.filter((i) => i.device === d).map((i) => i.version)).size >= n);
+/** A literal text inside a RegExp: labels like "Android (ARMv7)" */
+const esc = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const newest = (device: string) => images.filter((i) => i.device === device).sort((a, b) => b.version.localeCompare(a.version, undefined, {numeric: true}))[0];
 
 const IGOR = 'https://igor.openhdfpv.org/api/site/downloads';
@@ -65,19 +67,20 @@ test('boards are filtered, chosen and linked; older versions, notes and checksum
   await igor(page, 'down');
   await page.goto('/downloads');
   const maker = snapshot.catalog.devices.find((d) => d.slug === board).manufacturer_name;
-  await page.getByRole('toolbar', {name: 'Filter by manufacturer'}).getByRole('button', {name: new RegExp(`^${maker}`)}).click();
+  await page.getByRole('toolbar', {name: 'Filter by manufacturer'}).getByRole('button', {name: new RegExp(`^${esc(maker)}`)}).click();
   await expect(page.getByRole('list', {name: 'Boards'}).getByRole('button')).toHaveCount(
     new Set(images.filter((i) => i.manufacturer === device.manufacturer).map((i) => i.device)).size,
   );
-  await page.getByRole('list', {name: 'Boards'}).getByRole('button', {name: new RegExp(device.name)}).click();
-  await expect(page).toHaveURL(new RegExp(`#board-${board}$`));
+  await page.getByRole('list', {name: 'Boards'}).getByRole('button', {name: new RegExp(esc(device.name))}).click();
+  await expect(page).toHaveURL(new RegExp(`#board-${esc(board)}$`));
   await expect(page.getByRole('heading', {name: device.name, level: 3})).toBeVisible();
   await expect(page.getByText(latest.extract_sha256)).toBeVisible();
   if (latest.description) await expect(page.getByText(latest.description).first()).toBeVisible();
   if (boardsWith(2).length) {
     await page.getByRole('button', {name: /Older versions/}).click();
     const older = images.find((i) => i.device === board && i.version !== latest.version);
-    await expect(page.getByRole('link', {name: new RegExp(`Download OpenHD ${older.version.replace(/\./g, '\\.')}`)}).first()).toBeVisible();
+    await expect(page.getByRole('link', {name: new RegExp(`Download OpenHD ${esc(older.version)}`)}).first()).toBeVisible();
+    if (older.extract_sha256) await expect(page.getByText(older.extract_sha256)).toBeVisible();
   }
 
   // A link to a board opens it, and stays chosen when the visitor moves on
@@ -94,10 +97,10 @@ test('apps come from Igor; missing platforms ask for help', async ({page}) => {
   await page.goto(`/downloads#${app.slug}`);
   const card = page.locator(`#${app.slug}`);
   const ready = app.platforms.find((p: any) => p.file);
-  await expect(card.getByRole('link', {name: new RegExp(ready.label.replace(/[()]/g, '\\$&'))})).toHaveAttribute('href', ready.file.url);
+  await expect(card.getByRole('link', {name: new RegExp(esc(ready.label))})).toHaveAttribute('href', ready.file.url);
   const missing = app.platforms.find((p: any) => !p.file);
   if (missing) {
-    await card.getByRole('button', {name: new RegExp(missing.label)}).click();
+    await card.getByRole('button', {name: new RegExp(esc(missing.label))}).click();
     const dialog = page.getByRole('dialog', {name: `Help wanted: ${app.name} for ${missing.label}`});
     await expect(dialog).toBeVisible();
     await dialog.getByRole('button', {name: 'Close'}).click();
@@ -119,7 +122,7 @@ test('the hash of a board is applied once, not again when Igor answers later', a
   });
   await page.goto(`/downloads#board-${first}`);
   await expect(page.getByRole('heading', {name: devices[first].name, level: 3})).toBeVisible();
-  const chip = page.getByRole('toolbar', {name: 'Filter by manufacturer'}).getByRole('button', {name: new RegExp(`^${otherMaker.manufacturer_name}`)});
+  const chip = page.getByRole('toolbar', {name: 'Filter by manufacturer'}).getByRole('button', {name: new RegExp(`^${esc(otherMaker.manufacturer_name)}`)});
   await chip.click();
   await expect(chip).toHaveAttribute('aria-pressed', 'true');
   const response = page.waitForResponse(IGOR);
@@ -146,12 +149,12 @@ test('a manufacturer filter whose boards are gone after a refresh falls back to 
   await page.goto('/downloads');
   const toolbar = page.getByRole('toolbar', {name: 'Filter by manufacturer'});
   const goneName = snapshot.catalog.devices.find((d) => d.manufacturer === gone).manufacturer_name;
-  await toolbar.getByRole('button', {name: new RegExp(`^${goneName}`)}).click();
+  await toolbar.getByRole('button', {name: new RegExp(`^${esc(goneName)}`)}).click();
   const response = page.waitForResponse(IGOR);
   answer();
   await response;
   await expect(toolbar.getByRole('button', {name: /All boards/})).toHaveAttribute('aria-pressed', 'true');
-  await expect(toolbar.getByRole('button', {name: new RegExp(`^${goneName}`)})).toHaveCount(0);
+  await expect(toolbar.getByRole('button', {name: new RegExp(`^${esc(goneName)}`)})).toHaveCount(0);
   const shown = await page.getByRole('heading', {level: 3}).first().textContent();
   expect(images.some((i) => devices[i.device].name === shown && devices[i.device].manufacturer !== gone)).toBe(true);
 });
