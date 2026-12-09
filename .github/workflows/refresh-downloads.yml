@@ -1,0 +1,40 @@
+name: Refresh downloads
+
+# /downloads lists what Igor (the OpenHD release server) offers. The page asks Igor again in the
+# browser, but the built page should not fall behind either: when Igor's data differs from what a
+# deployed site was built with, this rebuilds that branch with the normal Build & Deploy workflow.
+
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Rebuild where Igor has news
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          check() {
+            local branch=$1 url=$2
+            state=$(node scripts/downloads-changed.js "$url") || { echo "::warning::Igor not reachable, $branch left as it is"; return 0; }
+            echo "$branch: $state"
+            if [ "$state" = changed ]; then
+              gh workflow run deploy.yml --ref "$branch"
+            fi
+          }
+          check production https://openhdfpv.org/downloads-data.json
+          # Both deploys share one concurrency group, so they run one after the other
+          check main https://openhdfpv.org/staging/downloads-data.json

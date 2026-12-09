@@ -148,6 +148,18 @@ with the live site in search results.
 3. To go live, open a PR **`main` → `production`** and merge it (fast-forward/merge, no squash).
 4. Hotfixes on `production` must be merged back into `main` right away, so both branches don't drift apart.
 
+## 📥 Downloads page and Igor
+
+`/downloads` shows what [Igor](https://igor.openhdfpv.org), the OpenHD release server, offers: the ImageWriter, the OpenHD images for every board and the apps. Nothing on the page is kept by hand any more; to add a version, board or app platform, publish it in Igor.
+
+- `plugins/igor-downloads-plugin.js` asks Igor (`/api/site/downloads`) while building. If Igor does not answer, the build uses `src/data/igor-downloads.snapshot.json`. Refresh that file now and then with `node plugins/igor-downloads-plugin.js > src/data/igor-downloads.snapshot.json`.
+- In the browser the page asks Igor again, so it is current even between builds.
+- Only stable versions are listed. Development builds are for invited testers and appear in the ImageWriter after joining.
+- `.github/workflows/refresh-downloads.yml` checks Igor every six hours and rebuilds `production` and `main` when the data changed.
+- What Igor does not know (the ImageWriter installers used until Igor has a stable ImageWriter, store links, third-party apps) is in `src/components/Downloads/extras.ts`.
+- `IGOR_URL` points the build at another Igor, e.g. a test instance.
+- Tests: `pnpm exec playwright test tests/downloads.spec.ts` (after `pnpm build`).
+
 ## 🤝 Contributing
 
 1. Fork the repository

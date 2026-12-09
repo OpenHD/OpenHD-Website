@@ -1,371 +1,123 @@
 import type {ReactNode} from 'react';
 import {useState} from 'react';
+import clsx from 'clsx';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
-import AdvancedDownloads from '../components/AdvancedDownloads';
-import styles from './downloads.module.css';
+import styles from '../components/Downloads/Downloads.module.css';
+import {useDownloads} from '../components/Downloads/data';
+import ImageWriterHero from '../components/Downloads/ImageWriterHero';
+import ImageBrowser from '../components/Downloads/ImageBrowser';
+import AppsSection from '../components/Downloads/AppsSection';
+import {HelpWantedDialog} from '../components/Downloads/parts';
+import {COMMUNITY} from '../components/Downloads/extras';
 
-interface ImageWriterDownload {
-  platform: string;
-  version: string;
-  downloadUrl: string;
-  status: 'available' | 'paused';
-  icon: string;
-}
-
-
-interface AppDownload {
-  platform: string;
-  downloadUrl: string;
-  status: 'available' | 'paused';
-  icon: string;
-}
-
-const imageWriterDownloads: ImageWriterDownload[] = [
-  {
-    platform: 'Windows',
-    version: 'v2.0.4',
-    downloadUrl: 'https://github.com/OpenHD/OpenHD-ImageWriter/releases/download/v2.0.4/OpenHD-ImageWriter-2.0.4.exe',
-    status: 'available',
-    icon: 'fab fa-windows'
-  },
-  {
-    platform: 'Mac',
-    version: 'v2.0.4',
-    downloadUrl: '#',
-    status: 'paused',
-    icon: 'fab fa-apple'
-  },
-  {
-    platform: 'Ubuntu Jammy',
-    version: 'v2.0.4',
-    downloadUrl: 'https://github.com/OpenHD/OpenHD-ImageWriter/releases/download/v2.0.4/openhdimagewriter_2.0.4_amd64_jammy.deb',
-    status: 'available',
-    icon: 'fab fa-ubuntu'
-  },
-  {
-    platform: 'Ubuntu Lunar',
-    version: 'v2.0.4',
-    downloadUrl: 'https://github.com/OpenHD/OpenHD-ImageWriter/releases/download/v2.0.4/openhdimagewriter_2.0.4_amd64_lunar.deb',
-    status: 'available',
-    icon: 'fab fa-ubuntu'
-  },
-  {
-    platform: 'Ubuntu Noble',
-    version: 'v2.0.4',
-    downloadUrl: 'https://github.com/OpenHD/OpenHD-ImageWriter/releases/download/v2.0.4/openhdimagewriter_2.0.4_amd64_noble.deb',
-    status: 'available',
-    icon: 'fab fa-ubuntu'
-  }
-];
-
-
-const appDownloads: AppDownload[] = [
-  {
-    platform: 'Android ARM v7',
-    downloadUrl: 'https://openhd-images.fra1.cdn.digitaloceanspaces.com/Downloader/release/2.6/QOpenHD-2.6-armv7.apk',
-    status: 'available',
-    icon: 'fab fa-android'
-  },
-  {
-    platform: 'Android ARM v8',
-    downloadUrl: 'https://openhd-images.fra1.cdn.digitaloceanspaces.com/Downloader/release/2.6/QOpenHD-2.6-armv8.apk',
-    status: 'available',
-    icon: 'fab fa-android'
-  },
-  {
-    platform: 'iOS',
-    downloadUrl: '#',
-    status: 'paused',
-    icon: 'fab fa-apple'
-  },
-  {
-    platform: 'Windows',
-    downloadUrl: '#',
-    status: 'paused',
-    icon: 'fab fa-windows'
-  },
-  {
-    platform: 'Mac',
-    downloadUrl: '#',
-    status: 'paused',
-    icon: 'fab fa-apple'
-  }
-];
-
-// Developer Modal Component
-function DeveloperModal({ isOpen, onClose, platform }: { isOpen: boolean; onClose: () => void; platform: string }) {
-  if (!isOpen) return null;
-
-  const handleOverlayClick = (e: React.MouseEvent) => {
-    if (e.target === e.currentTarget) {
-      onClose();
-    }
-  };
-
+function SectionHead({id, kicker, title, children}: {id: string; kicker: string; title: string; children?: ReactNode}) {
   return (
-    <div className={styles.modalOverlay} onClick={handleOverlayClick}>
-      <div className={styles.modal}>
-        <div className={styles.modalHeader}>
-          <h3>
-            <i className="fas fa-code"></i>
-            Developer Needed
-          </h3>
-          <p>{platform} Support</p>
-        </div>
-        <div className={styles.modalBody}>
-          <p>
-            We're currently seeking a passionate developer to help maintain and improve OpenHD support for <strong>{platform}</strong>.
-          </p>
-          <p>
-            This is a great opportunity to contribute to an open-source project that's making digital FPV accessible to everyone worldwide.
-          </p>
-          <div className={styles.telegramSection}>
-            <h4>
-              <i className="fab fa-telegram"></i>
-              Join Our Community
-            </h4>
-            <p>Connect with our development team and community on Telegram to get started or ask questions.</p>
-            <a 
-              href="https://t.me/OpenHD_User" 
-              target="_blank" 
-              rel="noopener noreferrer"
-              className={styles.telegramButton}
-            >
-              <i className="fab fa-telegram"></i>
-              Join Telegram Group
-            </a>
-          </div>
-          <p>
-            <strong>What we're looking for:</strong><br/>
-            • Experience with {platform.includes('Mac') || platform.includes('iOS') ? 'macOS/iOS' : platform.includes('Windows') ? 'Windows' : 'cross-platform'} development<br/>
-            • Passion for open-source projects<br/>
-            • Interest in FPV and drone technology
-          </p>
-        </div>
-        <div className={styles.modalFooter}>
-          <button className={styles.closeButton} onClick={onClose}>
-            Close
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ImageWriter Card Component
-function ImageWriterCard({ onOpenModal }: { onOpenModal: (platform: string) => void }) {
-  const handlePausedDownload = (platform: string) => {
-    onOpenModal(platform);
-  };
-
-  return (
-    <div className={`${styles.downloadCard} ${styles.recommendedCard}`}>
-      <div className={styles.cardHeader}>
-        <i className="fas fa-magic"></i>
-        <h3>OpenHD ImageWriter</h3>
-      </div>
-      <p className={styles.cardDescription}>
-        The easiest way to install and configure OpenHD. 
-        Automatically downloads images, handles configuration, and writes everything to your SD card or USB stick.
-      </p>
-      <div className={styles.benefitsList}>
-        <div className={styles.benefit}>
-          <i className="fas fa-check-circle"></i>
-          <span>Automatic download of all images</span>
-        </div>
-        <div className={styles.benefit}>
-          <i className="fas fa-check-circle"></i>
-          <span>Simple configuration</span>
-        </div>
-        <div className={styles.benefit}>
-          <i className="fas fa-check-circle"></i>
-          <span>Direct writing to SD card</span>
-        </div>
-      </div>
-      <div className={styles.downloadList}>
-        {imageWriterDownloads.map((item, index) => (
-          <div key={index} className={`${styles.downloadItem} ${item.status === 'paused' ? styles.paused : ''}`}>
-            {item.status === 'available' ? (
-              <a href={item.downloadUrl} target="_blank" rel="noopener noreferrer" className={styles.downloadItemLink}>
-                <div className={styles.itemIcon}>
-                  <i className="far fa-check-circle"></i>
-                </div>
-                <div className={styles.itemContent}>
-                  <i className={item.icon}></i>
-                  <span>{item.platform}</span>
-                </div>
-              </a>
-            ) : (
-              <div className={styles.downloadItemLink} onClick={() => handlePausedDownload(item.platform)} style={{cursor: 'pointer'}}>
-                <div className={styles.itemIcon}>
-                  <i className="far fa-pause-circle"></i>
-                </div>
-                <div className={styles.itemContent}>
-                  <i className={item.icon}></i>
-                  <span>{item.platform}</span>
-                </div>
-              </div>
-            )}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-// Apps Card Component
-function AppsCard({ onOpenModal }: { onOpenModal: (platform: string) => void }) {
-  const handlePausedDownload = (platform: string) => {
-    onOpenModal(platform);
-  };
-
-  return (
-    <div className={styles.downloadCard}>
-      <div className={styles.cardHeader}>
-        <i className="fas fa-mobile-alt"></i>
-        <h3>OpenHD Apps</h3>
-      </div>
-      <p className={styles.cardDescription}>
-        OpenHD comes with a few companion apps, which show the primary video and expose settings. 
-        OpenHD additionally allows the usage of third party apps like MissionPlanner, Tower, QGroundControl and FPV_VR_OS.
-      </p>
-      <div className={styles.downloadList}>
-        {appDownloads.map((item, index) => (
-          <div key={index} className={`${styles.downloadItem} ${item.status === 'paused' ? styles.paused : ''}`}>
-            {item.status === 'available' ? (
-              <a href={item.downloadUrl} target="_blank" rel="noopener noreferrer" className={styles.downloadItemLink}>
-                <div className={styles.itemIcon}>
-                  <i className="far fa-check-circle"></i>
-                </div>
-                <div className={styles.itemContent}>
-                  <i className={item.icon}></i>
-                  <span>{item.platform}</span>
-                </div>
-              </a>
-            ) : (
-              <div className={styles.downloadItemLink} onClick={() => handlePausedDownload(item.platform)} style={{cursor: 'pointer'}}>
-                <div className={styles.itemIcon}>
-                  <i className="far fa-pause-circle"></i>
-                </div>
-                <div className={styles.itemContent}>
-                  <i className={item.icon}></i>
-                  <span>{item.platform}</span>
-                </div>
-              </div>
-            )}
-          </div>
-        ))}
-      </div>
+    <div className={styles.sectionHead}>
+      <p className={styles.kicker}>{kicker}</p>
+      <h2 id={`${id}-title`}>{title}</h2>
+      {children && <p className={styles.sectionLead}>{children}</p>}
     </div>
   );
 }
 
 export default function Downloads(): ReactNode {
-  const [modalOpen, setModalOpen] = useState(false);
-  const [selectedPlatform, setSelectedPlatform] = useState('');
-
-  const openDeveloperModal = (platform: string) => {
-    setSelectedPlatform(platform);
-    setModalOpen(true);
-  };
+  const data = useDownloads();
+  const [helpWanted, setHelpWanted] = useState<string | null>(null);
 
   return (
-    <Layout
-      title="Downloads"
-      description="Download OpenHD ImageWriter, images, and companion apps for various platforms">
-      <div className={styles.downloadsPage}>
-        <div className="container">
-          <div className={styles.header}>
-            <h1>Downloads</h1>
-            <p>
-              Get OpenHD up and running on your system with our tools and images.
+    <Layout title="Downloads" description="Download the OpenHD ImageWriter, OpenHD images for your board and the QOpenHD app">
+      <main className={styles.page}>
+        <ImageWriterHero data={data} onHelpWanted={setHelpWanted} />
+
+        <section id="images" className={styles.section} aria-labelledby="images-title">
+          <div className="container">
+            <SectionHead id="images" kicker="For manual flashing" title="OpenHD images">
+              Every board and version the ImageWriter offers, to download yourself.
+            </SectionHead>
+            <ImageBrowser data={data} />
+          </div>
+        </section>
+
+        <section id="apps" className={clsx(styles.section, styles.sectionAlt)} aria-labelledby="apps-title">
+          <div className="container">
+            <SectionHead id="apps" kicker="On the ground" title="Apps">
+              Watch the video, see the OSD and change settings from your phone or computer.
+            </SectionHead>
+            <AppsSection data={data} onHelpWanted={setHelpWanted} />
+          </div>
+        </section>
+
+        <section className={styles.section} aria-labelledby="more-title">
+          <div className="container">
+            <h2 id="more-title" className={styles.visuallyHidden}>
+              More
+            </h2>
+            <div className={styles.infoGrid}>
+              <article className={clsx(styles.infoCard, styles.testerCard)}>
+                <i className={clsx('fas fa-flask', styles.infoIcon)} aria-hidden="true" />
+                <h3>Development builds</h3>
+                <p>
+                  New versions are tested by invited testers before they appear here. Testers get the development builds
+                  right in the ImageWriter. Want to help? Ask the team.
+                </p>
+                <div className={styles.infoLinks}>
+                  <a href={COMMUNITY.telegram} target="_blank" rel="noopener noreferrer">
+                    <i className="fab fa-telegram" aria-hidden="true" /> Telegram
+                  </a>
+                  <a href={COMMUNITY.discord} target="_blank" rel="noopener noreferrer">
+                    <i className="fab fa-discord" aria-hidden="true" /> Discord
+                  </a>
+                </div>
+              </article>
+
+              <article className={styles.infoCard}>
+                <i className={clsx('fas fa-clipboard-check', styles.infoIcon)} aria-hidden="true" />
+                <h3>What you need</h3>
+                <ul>
+                  <li>
+                    A <Link to="/hardware/raspberry">Raspberry Pi</Link> or another <Link to="/hardware/sbcs">supported board</Link>
+                  </li>
+                  <li>
+                    A <Link to="/hardware/wifi-adapters">compatible WiFi adapter</Link> on both sides
+                  </li>
+                  <li>
+                    A <Link to="/hardware/cameras">camera</Link> for the air unit
+                  </li>
+                  <li>A microSD card, 32 GB or larger</li>
+                </ul>
+              </article>
+
+              <article className={styles.infoCard}>
+                <i className={clsx('fas fa-life-ring', styles.infoIcon)} aria-hidden="true" />
+                <h3>Need help?</h3>
+                <p>The installation guide walks you through the first flight step by step.</p>
+                <div className={styles.infoLinks}>
+                  <Link to="/installation-guide">
+                    <i className="fas fa-book-open" aria-hidden="true" /> Installation guide
+                  </Link>
+                  <Link to="/changelog">
+                    <i className="fas fa-list" aria-hidden="true" /> Changelog
+                  </Link>
+                  <Link to="/bugs">
+                    <i className="fas fa-bug" aria-hidden="true" /> Bug tracker
+                  </Link>
+                </div>
+              </article>
+            </div>
+
+            <p className={styles.dataNote}>
+              <i className="fas fa-server" aria-hidden="true" /> Downloads are served by{' '}
+              <a href={data.igorUrl} target="_blank" rel="noopener noreferrer">
+                Igor
+              </a>
+              , the OpenHD release server
+              {data.origin === 'snapshot' && ' (saved list, the server was not reachable)'}.
             </p>
           </div>
-          
-          <div className={styles.downloadGrid}>
-            <ImageWriterCard onOpenModal={openDeveloperModal} />
-            <AppsCard onOpenModal={openDeveloperModal} />
-          </div>
-          
-          <div className={styles.installationHelp}>
-            <h2>Need Help Installing?</h2>
-            <p>
-              Check out our comprehensive installation guide to get OpenHD up and running on your system.
-            </p>
-            <Link 
-              className="button button--secondary button--lg"
-              to="/installation-guide"
-            >
-              Installation Guide
-            </Link>
-          </div>
-          
-          <div className={styles.additionalInfo}>
-            <div className="row">
-              <div className="col col--4">
-                <h3>System Requirements</h3>
-                <ul>
-                  <li><Link to="/hardware/raspberry">Raspberry Pi 4B</Link> or <Link to="/hardware/sbcs">compatible SBC</Link></li>
-                  <li><Link to="/hardware/wifi-adapters">Compatible WiFi adapter</Link></li>
-                  <li>MicroSD card (32GB or larger)</li>
-                  <li><Link to="/hardware/cameras">Camera module</Link> or USB camera</li>
-                </ul>
-              </div>
-              <div className="col col--4">
-                <h3>What's Included</h3>
-                <ul>
-                  <li>OpenHD core system</li>
-                  <li><Link to="/ground-station-software/qopenhd-osd-backup">QOpenHD ground station</Link></li>
-                  <li><Link to="/hardware/cameras">Camera</Link> and <Link to="/software-setup/telemetry-and-osd">telemetry support</Link></li>
-                  <li>Web-based configuration interface</li>
-                </ul>
-              </div>
-              <div className="col col--4">
-                <h3>Third-Party Apps</h3>
-                <ul>
-                  <li><Link to="/ground-station-software/mission-planner">MissionPlanner</Link> support</li>
-                  <li><Link to="/ground-station-software/qgroundcontrol">QGroundControl</Link> integration</li>
-                  <li>Tower compatibility</li>
-                  <li>FPV_VR_OS support</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-          
-          <div className={styles.versionInfo}>
-            <div className={styles.versionCard}>
-              <h3>Current Version: 2.6.4-evo</h3>
-              <p>Latest stable release with improved performance and new features.</p>
-              <div className={styles.versionLinks}>
-                <Link 
-                  className="button button--outline button--primary"
-                  href="https://github.com/OpenHD/OpenHD/releases"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <i className="fab fa-github"></i> View on GitHub
-                </Link>
-                <Link 
-                  className="button button--outline button--primary"
-                  to="/changelog"
-                >
-                  <i className="fas fa-list"></i> Changelog
-                </Link>
-              </div>
-            </div>
-          </div>
-          
-          <div className={styles.advancedSection}>
-            <AdvancedDownloads />
-          </div>
-        </div>
-      </div>
-      <DeveloperModal 
-        isOpen={modalOpen} 
-        onClose={() => setModalOpen(false)} 
-        platform={selectedPlatform} 
-      />
+        </section>
+      </main>
+      <HelpWantedDialog platform={helpWanted} onClose={() => setHelpWanted(null)} />
     </Layout>
   );
 }
