@@ -1,5 +1,14 @@
 import {test, expect, type Page} from '@playwright/test';
-import snapshot from '../src/data/igor-downloads.snapshot.json';
+import fs from 'fs';
+import path from 'path';
+
+// What the served build was made with (Igor at build time, or the snapshot): the tests expect exactly that,
+// so a new release in Igor does not break them
+const built = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'build', 'downloads-data.json'), 'utf8'));
+const snapshot = built as {catalog: {images: any[]; devices: any[]}; apps: any[]};
+const images: any[] = snapshot.catalog.images;
+const boardsWith = (n: number) => [...new Set(images.map((i) => i.device))].filter((d) => new Set(images.filter((i) => i.device === d).map((i) => i.version)).size >= n);
+const newest = (device: string) => images.filter((i) => i.device === device).sort((a, b) => b.version.localeCompare(a.version, undefined, {numeric: true}))[0];
 
 const IGOR = 'https://igor.openhdfpv.org/api/site/downloads';
 const WINDOWS_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36';
@@ -44,40 +53,79 @@ test('without Igor the page shows what the build brought', async ({page}) => {
   await expect(page.getByRole('heading', {name: 'OpenHD images'})).toBeVisible();
   const boards = new Set(snapshot.catalog.images.map((i) => i.device)).size;
   await expect(page.getByRole('button', {name: /All boards/})).toContainText(String(boards));
-  // The ImageWriter falls back to the GitHub release while Igor has none
-  await expect(page.getByRole('link', {name: /Windows/}).first()).toHaveAttribute('href', /github\.com\/OpenHD\/OpenHD-ImageWriter/);
+  // Igor's Windows installer, or the GitHub release while Igor has none
+  const windows = snapshot.apps.find((a) => a.slug === 'imagewriter')?.platforms.find((p: any) => p.slug === 'imagewriter-windows')?.file;
+  await expect(page.getByRole('link', {name: /^Windows/}).first()).toHaveAttribute('href', windows ? windows.url : /github\.com\/OpenHD\/OpenHD-ImageWriter/);
 });
 
-test('boards are filtered, chosen and linked; older versions and checksums are there', async ({page}) => {
+test('boards are filtered, chosen and linked; older versions, notes and checksums are there', async ({page}) => {
+  const board = boardsWith(2)[0] ?? images[0].device;
+  const device = snapshot.catalog.devices.find((d) => d.slug === board);
+  const latest = newest(board);
   await igor(page, 'down');
   await page.goto('/downloads');
-  await page.getByRole('button', {name: /^Radxa/}).click();
+  const maker = snapshot.catalog.devices.find((d) => d.slug === board).manufacturer_name;
+  await page.getByRole('toolbar', {name: 'Filter by manufacturer'}).getByRole('button', {name: new RegExp(`^${maker}`)}).click();
   await expect(page.getByRole('list', {name: 'Boards'}).getByRole('button')).toHaveCount(
-    new Set(snapshot.catalog.images.filter((i) => i.manufacturer === 'radxa').map((i) => i.device)).size,
+    new Set(images.filter((i) => i.manufacturer === device.manufacturer).map((i) => i.device)).size,
   );
-  await page.getByRole('button', {name: /ROCK 5B/}).click();
-  await expect(page).toHaveURL(/#board-rock5b$/);
-  await expect(page.getByRole('heading', {name: 'ROCK 5B', level: 3})).toBeVisible();
-  const latest = snapshot.catalog.images.filter((i) => i.device === 'rock5b').sort((a, b) => b.version.localeCompare(a.version))[0];
+  await page.getByRole('list', {name: 'Boards'}).getByRole('button', {name: new RegExp(device.name)}).click();
+  await expect(page).toHaveURL(new RegExp(`#board-${board}$`));
+  await expect(page.getByRole('heading', {name: device.name, level: 3})).toBeVisible();
   await expect(page.getByText(latest.extract_sha256)).toBeVisible();
-  await page.getByRole('button', {name: /Older versions/}).click();
-  await expect(page.getByRole('link', {name: /Download OpenHD 2\.4\.1/})).toBeVisible();
+  if (latest.description) await expect(page.getByText(latest.description).first()).toBeVisible();
+  if (boardsWith(2).length) {
+    await page.getByRole('button', {name: /Older versions/}).click();
+    const older = images.find((i) => i.device === board && i.version !== latest.version);
+    await expect(page.getByRole('link', {name: new RegExp(`Download OpenHD ${older.version.replace(/\./g, '\\.')}`)}).first()).toBeVisible();
+  }
 
-  // A link to a board opens it
-  await page.goto('/downloads#board-x86');
-  await expect(page.getByRole('heading', {name: 'Intel / AMD systems', level: 3})).toBeVisible();
-  await expect(page.getByText('Lite', {exact: true})).toBeVisible();
-  await expect(page.getByText('Desktop', {exact: true})).toBeVisible();
+  // A link to a board opens it, and stays chosen when the visitor moves on
+  const other = [...new Set(images.map((i) => i.device))].find((d) => d !== board) ?? board;
+  const otherName = snapshot.catalog.devices.find((d) => d.slug === other).name;
+  await page.goto(`/downloads#board-${other}`);
+  await expect(page.getByRole('heading', {name: otherName, level: 3})).toBeVisible();
 });
 
 test('apps come from Igor; missing platforms ask for help', async ({page}) => {
+  const app = snapshot.apps.find((a) => a.slug !== 'imagewriter' && a.platforms.some((p: any) => p.file));
+  test.skip(!app, 'no app with a released installer in this build');
   await igor(page, 'down');
-  await page.goto('/downloads#qopenhd');
-  const qopenhd = page.locator('#qopenhd');
-  await expect(qopenhd.getByRole('link', {name: /Android \(ARMv8\)/})).toHaveAttribute('href', /igor\.openhdfpv\.org\/download\/file\/.+\.apk$/);
-  await qopenhd.getByRole('button', {name: /iOS/}).click();
-  const dialog = page.getByRole('dialog', {name: 'Help wanted: QOpenHD for iOS'});
-  await expect(dialog).toBeVisible();
-  await dialog.getByRole('button', {name: 'Close'}).click();
-  await expect(dialog).toBeHidden();
+  await page.goto(`/downloads#${app.slug}`);
+  const card = page.locator(`#${app.slug}`);
+  const ready = app.platforms.find((p: any) => p.file);
+  await expect(card.getByRole('link', {name: new RegExp(ready.label.replace(/[()]/g, '\\$&'))})).toHaveAttribute('href', ready.file.url);
+  const missing = app.platforms.find((p: any) => !p.file);
+  if (missing) {
+    await card.getByRole('button', {name: new RegExp(missing.label)}).click();
+    const dialog = page.getByRole('dialog', {name: `Help wanted: ${app.name} for ${missing.label}`});
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', {name: 'Close'}).click();
+    await expect(dialog).toBeHidden();
+  }
+});
+
+test('the hash of a board is applied once, not again when Igor answers later', async ({page}) => {
+  const first = images[0].device;
+  const devices = Object.fromEntries(snapshot.catalog.devices.map((d) => [d.slug, d]));
+  const otherMaker = images.map((i) => devices[i.device]).find((d) => d.manufacturer !== devices[first].manufacturer);
+  test.skip(!otherMaker, 'needs boards of two manufacturers');
+  // Igor answers only after the visitor filtered for another manufacturer
+  let answer: () => void = () => {};
+  const answered = new Promise<void>((resolve) => (answer = resolve));
+  await page.route(IGOR, async (route) => {
+    await answered;
+    await route.fulfill({json: structuredClone(built), headers: {'Access-Control-Allow-Origin': '*'}});
+  });
+  await page.goto(`/downloads#board-${first}`);
+  await expect(page.getByRole('heading', {name: devices[first].name, level: 3})).toBeVisible();
+  const chip = page.getByRole('toolbar', {name: 'Filter by manufacturer'}).getByRole('button', {name: new RegExp(`^${otherMaker.manufacturer_name}`)});
+  await chip.click();
+  await expect(chip).toHaveAttribute('aria-pressed', 'true');
+  const response = page.waitForResponse(IGOR);
+  answer();
+  await response;
+  await page.waitForTimeout(300);
+  await expect(chip).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('heading', {name: devices[first].name, level: 3})).toHaveCount(0);
 });

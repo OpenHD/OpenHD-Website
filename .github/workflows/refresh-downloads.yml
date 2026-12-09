@@ -29,7 +29,7 @@ jobs:
         run: |
           check() {
             local branch=$1 url=$2
-            state=$(node scripts/downloads-changed.js "$url") || { echo "::warning::Igor not reachable, $branch left as it is"; return 0; }
+            state=$(node scripts/downloads-changed.js "$url") || { echo "::warning::Igor or the deployed $branch site not readable, $branch left as it is"; return 0; }
             echo "$branch: $state"
             if [ "$state" = changed ]; then
               gh workflow run deploy.yml --ref "$branch"

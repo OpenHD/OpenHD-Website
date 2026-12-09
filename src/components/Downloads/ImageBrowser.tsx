@@ -67,6 +67,7 @@ function ImageFile({image, label, primary}: {image: Image; label: string; primar
       <div className={styles.imageFileHead}>
         <div className={styles.imageFileName}>
           {label && <strong>{label}</strong>}
+          {image.description && <span className={styles.imageDescription}>{image.description}</span>}
           <code title={filename}>{filename}</code>
         </div>
         <a className={primary ? styles.buttonPrimary : styles.buttonGhost} href={image.url}>
@@ -105,15 +106,22 @@ export default function ImageBrowser({data}: {data: DownloadsData}) {
   const [showOlder, setShowOlder] = useState(false);
   const detail = useRef<HTMLDivElement>(null);
 
-  // Links like /downloads#board-rock5b open that board
+  // Links like /downloads#board-rock5b open that board: once per link, also when the board only comes with Igor's answer
+  const handledHash = useRef<string | null>(null);
   useEffect(() => {
     const fromHash = () => {
-      const slug = window.location.hash.match(/^#board-(.+)$/)?.[1];
-      if (slug && boards.some((b) => b.device.slug === slug)) {
-        setMaker('all');
-        setSelected(slug);
-        document.getElementById('images')?.scrollIntoView({block: 'start'});
+      const hash = window.location.hash;
+      if (hash === handledHash.current) return;
+      const slug = hash.match(/^#board-(.+)$/)?.[1];
+      if (!slug) {
+        handledHash.current = hash;
+        return;
       }
+      if (!boards.some((b) => b.device.slug === slug)) return; // maybe in fresher data
+      handledHash.current = hash;
+      setMaker('all');
+      setSelected(slug);
+      document.getElementById('images')?.scrollIntoView({block: 'start'});
     };
     fromHash();
     window.addEventListener('hashchange', fromHash);
@@ -127,6 +135,7 @@ export default function ImageBrowser({data}: {data: DownloadsData}) {
     setSelected(slug);
     setShowOlder(false);
     window.history.replaceState(null, '', `#board-${slug}`);
+    handledHash.current = `#board-${slug}`;
     // On narrow screens the details are below the list
     if (window.matchMedia('(max-width: 996px)').matches) {
       requestAnimationFrame(() => detail.current?.scrollIntoView({behavior: 'smooth', block: 'start'}));
@@ -218,7 +227,10 @@ export default function ImageBrowser({data}: {data: DownloadsData}) {
                         <span className={styles.olderVersion}>{v.version}</span>
                         <span className={styles.olderName}>
                           {label || image.url.split('/').pop()}
-                          <small>{formatDate(v.date)}</small>
+                          <small>
+                            {formatDate(v.date)}
+                            {image.description && ` · ${image.description}`}
+                          </small>
                         </span>
                         <a href={image.url} className={styles.olderDownload} aria-label={`Download OpenHD ${v.version} ${label}`}>
                           {formatSize(image.image_download_size)} <i className="fas fa-arrow-down" aria-hidden="true" />

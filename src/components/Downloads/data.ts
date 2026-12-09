@@ -84,8 +84,20 @@ export interface DownloadsData {
   igorUrl: string;
 }
 
+/** Downloads only lead to Igor itself or to OpenHD's GitHub releases (same rule as the build plugin) */
+export function trustedUrl(url: string, igorUrl: string): boolean {
+  try {
+    const u = new URL(url);
+    if (u.protocol !== 'https:') return false;
+    if (u.host === new URL(igorUrl).host) return true;
+    return u.host === 'github.com' && u.pathname.startsWith('/OpenHD/');
+  } catch {
+    return false;
+  }
+}
+
 /** Development builds are for invited testers; the public page never lists them */
-function publicOnly(data: any): Omit<DownloadsData, 'origin' | 'igorUrl'> {
+function publicOnly(data: any, igorUrl: string): Omit<DownloadsData, 'origin' | 'igorUrl'> {
   const catalog = data?.catalog ?? {};
   return {
     generated: data.generated,
@@ -94,11 +106,14 @@ function publicOnly(data: any): Omit<DownloadsData, 'origin' | 'igorUrl'> {
       manufacturers: catalog.manufacturers ?? [],
       devices: catalog.devices ?? [],
       releases: (catalog.releases ?? []).filter((r: ImageRelease) => r.channel === 'stable'),
-      images: (catalog.images ?? []).filter((i: Image) => i.channel === 'stable'),
+      images: (catalog.images ?? []).filter((i: Image) => i.channel === 'stable' && trustedUrl(i.url, igorUrl)),
     },
     apps: (data.apps ?? []).map((app: App) => ({
       ...app,
-      platforms: app.platforms.map((p) => ({...p, file: p.file && p.file.channel === 'stable' ? p.file : null})),
+      platforms: app.platforms.map((p) => ({
+        ...p,
+        file: p.file && p.file.channel === 'stable' && trustedUrl(p.file.url, igorUrl) ? p.file : null,
+      })),
     })),
   };
 }
@@ -113,7 +128,7 @@ export function useDownloads(): DownloadsData {
     fetch(`${built.igorUrl}/api/site/downloads`, {signal: controller.signal, headers: {Accept: 'application/json'}})
       .then((response) => (response.ok ? response.json() : Promise.reject(new Error(String(response.status)))))
       .then((fresh) => {
-        if (fresh?.catalog && Array.isArray(fresh.apps)) setData({...publicOnly(fresh), origin: 'live', igorUrl: built.igorUrl});
+        if (fresh?.catalog && Array.isArray(fresh.apps)) setData({...publicOnly(fresh, built.igorUrl), origin: 'live', igorUrl: built.igorUrl});
       })
       .catch(() => {
         // Keep what the build brought

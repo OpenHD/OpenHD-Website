@@ -4,7 +4,8 @@
 // then the snapshot in src/data/igor-downloads.snapshot.json. The page itself asks Igor again in the
 // browser, so a build that fell back to the snapshot is corrected as soon as Igor answers.
 //
-// Refresh the snapshot: node plugins/igor-downloads-plugin.js > src/data/igor-downloads.snapshot.json
+// Refresh the snapshot: node plugins/igor-downloads-plugin.js --write
+// (replaces the file only when Igor answered; without --write the data goes to stdout)
 const fs = require('fs');
 const path = require('path');
 
@@ -56,8 +57,20 @@ async function composeFromFeeds(base) {
   return {generated: new Date().toISOString(), source: base, catalog, apps: withFiles};
 }
 
+/** Downloads only lead to Igor itself or to OpenHD's GitHub releases, whatever a catalog entry says */
+function trustedUrl(url, base = IGOR_URL) {
+  try {
+    const u = new URL(url);
+    if (u.protocol !== 'https:') return false;
+    if (u.host === new URL(base).host) return true;
+    return u.host === 'github.com' && u.pathname.startsWith('/OpenHD/');
+  } catch {
+    return false;
+  }
+}
+
 /** Development builds are for invited testers; the public page never lists them */
-function publicOnly(data) {
+function publicOnly(data, base = IGOR_URL) {
   const catalog = data.catalog ?? {};
   return {
     generated: data.generated,
@@ -66,23 +79,26 @@ function publicOnly(data) {
       manufacturers: catalog.manufacturers ?? [],
       devices: catalog.devices ?? [],
       releases: (catalog.releases ?? []).filter((r) => r.channel === 'stable'),
-      images: (catalog.images ?? []).filter((i) => i.channel === 'stable'),
+      images: (catalog.images ?? []).filter((i) => i.channel === 'stable' && trustedUrl(i.url, base)),
     },
     apps: (data.apps ?? []).map((app) => ({
       ...app,
-      platforms: app.platforms.map((p) => ({...p, file: p.file && p.file.channel === 'stable' ? p.file : null})),
+      platforms: app.platforms.map((p) => ({
+        ...p,
+        file: p.file && p.file.channel === 'stable' && trustedUrl(p.file.url, base) ? p.file : null,
+      })),
     })),
   };
 }
 
 async function loadDownloads(base = IGOR_URL) {
   try {
-    return publicOnly(await getJson(`${base}/api/site/downloads`));
+    return publicOnly(await getJson(`${base}/api/site/downloads`), base);
   } catch (error) {
     // An Igor without this endpoint answers 401 or 404
     if (![401, 403, 404].includes(error.status)) throw error;
   }
-  return publicOnly(await composeFromFeeds(base));
+  return publicOnly(await composeFromFeeds(base), base);
 }
 
 module.exports = function igorDownloadsPlugin() {
@@ -109,10 +125,19 @@ module.exports = function igorDownloadsPlugin() {
 
 module.exports.loadDownloads = loadDownloads;
 module.exports.publicOnly = publicOnly;
+module.exports.trustedUrl = trustedUrl;
 
 if (require.main === module) {
   loadDownloads()
-    .then((data) => process.stdout.write(JSON.stringify(data, null, 2) + '\n'))
+    .then((data) => {
+      const json = JSON.stringify(data, null, 2) + '\n';
+      if (!process.argv.includes('--write')) return process.stdout.write(json);
+      // Next to the snapshot, then renamed: a failed refresh never leaves a broken file
+      const temporary = `${SNAPSHOT}.${process.pid}.tmp`;
+      fs.writeFileSync(temporary, json);
+      fs.renameSync(temporary, SNAPSHOT);
+      console.error(`Snapshot written: ${data.catalog.images.length} images, ${data.apps.length} apps`);
+    })
     .catch((error) => {
       console.error(error.message);
       process.exit(1);

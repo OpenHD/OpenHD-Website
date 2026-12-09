@@ -645,6 +645,10 @@
   min-width: 0;
   flex: 1;
 }
+.imageDescription {
+  font-size: 0.88rem;
+  color: var(--dl-text);
+}
 .imageFileName code,
 .imageFacts code {
   font-size: 0.8rem;
