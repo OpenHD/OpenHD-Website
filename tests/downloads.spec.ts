@@ -129,3 +129,29 @@ test('the hash of a board is applied once, not again when Igor answers later', a
   await expect(chip).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('heading', {name: devices[first].name, level: 3})).toHaveCount(0);
 });
+
+test('a manufacturer filter whose boards are gone after a refresh falls back to all boards', async ({page}) => {
+  const devices = Object.fromEntries(snapshot.catalog.devices.map((d) => [d.slug, d]));
+  const makers = [...new Set(images.map((i) => devices[i.device].manufacturer))];
+  test.skip(makers.length < 2, 'needs boards of two manufacturers');
+  const gone = makers[makers.length - 1];
+  let answer: () => void = () => {};
+  const answered = new Promise<void>((resolve) => (answer = resolve));
+  await page.route(IGOR, async (route) => {
+    await answered;
+    const data = structuredClone(built);
+    data.catalog.images = data.catalog.images.filter((i: any) => devices[i.device].manufacturer !== gone);
+    await route.fulfill({json: data, headers: {'Access-Control-Allow-Origin': '*'}});
+  });
+  await page.goto('/downloads');
+  const toolbar = page.getByRole('toolbar', {name: 'Filter by manufacturer'});
+  const goneName = snapshot.catalog.devices.find((d) => d.manufacturer === gone).manufacturer_name;
+  await toolbar.getByRole('button', {name: new RegExp(`^${goneName}`)}).click();
+  const response = page.waitForResponse(IGOR);
+  answer();
+  await response;
+  await expect(toolbar.getByRole('button', {name: /All boards/})).toHaveAttribute('aria-pressed', 'true');
+  await expect(toolbar.getByRole('button', {name: new RegExp(`^${goneName}`)})).toHaveCount(0);
+  const shown = await page.getByRole('heading', {level: 3}).first().textContent();
+  expect(images.some((i) => devices[i.device].name === shown && devices[i.device].manufacturer !== gone)).toBe(true);
+});

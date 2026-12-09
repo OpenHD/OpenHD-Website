@@ -128,7 +128,9 @@ export default function ImageBrowser({data}: {data: DownloadsData}) {
     return () => window.removeEventListener('hashchange', fromHash);
   }, [boards]);
 
-  const visible = boards.filter((b) => maker === 'all' || b.device.manufacturer === maker);
+  // A filter whose boards are gone after a refresh falls back to all boards
+  const activeMaker = maker === 'all' || makers.some((m) => m.slug === maker) ? maker : 'all';
+  const visible = boards.filter((b) => activeMaker === 'all' || b.device.manufacturer === activeMaker);
   const current = visible.find((b) => b.device.slug === selected) ?? visible[0] ?? boards[0];
 
   const choose = (slug: string) => {
@@ -151,11 +153,11 @@ export default function ImageBrowser({data}: {data: DownloadsData}) {
   return (
     <div className={styles.browser}>
       <div className={styles.makerFilter} role="toolbar" aria-label="Filter by manufacturer">
-        <button type="button" aria-pressed={maker === 'all'} className={styles.chip} onClick={() => setMaker('all')}>
+        <button type="button" aria-pressed={activeMaker === 'all'} className={styles.chip} onClick={() => setMaker('all')}>
           All boards <span className={styles.chipCount}>{boards.length}</span>
         </button>
         {makers.map((m) => (
-          <button key={m.slug} type="button" aria-pressed={maker === m.slug} className={styles.chip} onClick={() => setMaker(m.slug)}>
+          <button key={m.slug} type="button" aria-pressed={activeMaker === m.slug} className={styles.chip} onClick={() => setMaker(m.slug)}>
             <ManufacturerIcon icon={m.icon} />
             {m.name}
             <span className={styles.chipCount}>{boards.filter((b) => b.device.manufacturer === m.slug).length}</span>
