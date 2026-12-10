@@ -185,3 +185,36 @@ test('older versions show their release title and notes once', async ({page}) =>
   await summary.click();
   await expect(page.getByText('New radio settings')).toBeVisible();
 });
+
+test('a live answer the page cannot render keeps the build data', async ({page}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.route(IGOR, async (route) => {
+    const data = structuredClone(built);
+    data.catalog.manufacturers = {broken: true};
+    await route.fulfill({json: data, headers: {'Access-Control-Allow-Origin': '*'}});
+  });
+  const response = page.waitForResponse(IGOR);
+  await page.goto('/downloads');
+  await response;
+  await expect(page.getByRole('heading', {name: 'OpenHD images'})).toBeVisible();
+  await expect(page.getByRole('toolbar', {name: 'Filter by manufacturer'})).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('the help dialog has a filled primary button', async ({page}) => {
+  await page.route(IGOR, async (route) => {
+    const data = structuredClone(built);
+    const iw = data.apps.find((a: any) => a.slug === 'imagewriter');
+    iw.platforms[iw.platforms.length - 1].file = null;
+    await route.fulfill({json: data, headers: {'Access-Control-Allow-Origin': '*'}});
+  });
+  const response = page.waitForResponse(IGOR);
+  await page.goto('/downloads');
+  await response;
+  await page.getByRole('button', {name: /not available yet/}).first().click();
+  const telegram = page.getByRole('dialog').getByRole('link', {name: /Telegram/});
+  await expect(telegram).toBeVisible();
+  const background = await telegram.evaluate((el) => getComputedStyle(el).backgroundImage);
+  expect(background).toContain('gradient');
+});

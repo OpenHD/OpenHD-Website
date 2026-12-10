@@ -970,6 +970,9 @@
 /* ---------- Help wanted dialog ---------- */
 
 .dialog {
+  /* Rendered outside .page, so it needs its own fill for the primary button */
+  --dl-fill: linear-gradient(135deg, #0077b6, #005f91);
+  --dl-fill-solid: #0077b6;
   width: min(28rem, calc(100vw - 2rem));
   padding: 0;
   border: 1px solid var(--dl-border, rgba(255, 255, 255, 0.1));

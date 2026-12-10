@@ -96,6 +96,22 @@ export function trustedUrl(url: string, igorUrl: string): boolean {
   }
 }
 
+const isObject = (v: unknown): v is Record<string, any> => typeof v === 'object' && v !== null && !Array.isArray(v);
+const listOf = (v: unknown, ok: (item: any) => boolean = isObject) => Array.isArray(v) && v.every(ok);
+
+/** A live answer only replaces the build data if the page can render it */
+export function wellFormed(data: any): boolean {
+  const c = data?.catalog;
+  return (
+    isObject(c) &&
+    listOf(c.manufacturers) &&
+    listOf(c.devices) &&
+    listOf(c.releases) &&
+    listOf(c.images, (i) => isObject(i) && typeof i.url === 'string') &&
+    listOf(data.apps, (a) => isObject(a) && listOf(a.platforms, (p) => isObject(p) && (p.file === null || (isObject(p.file) && typeof p.file.url === 'string'))))
+  );
+}
+
 /** Development builds are for invited testers; the public page never lists them */
 function publicOnly(data: any, igorUrl: string): Omit<DownloadsData, 'origin' | 'igorUrl'> {
   const catalog = data?.catalog ?? {};
@@ -128,7 +144,7 @@ export function useDownloads(): DownloadsData {
     fetch(`${built.igorUrl}/api/site/downloads`, {signal: controller.signal, headers: {Accept: 'application/json'}})
       .then((response) => (response.ok ? response.json() : Promise.reject(new Error(String(response.status)))))
       .then((fresh) => {
-        if (fresh?.catalog && Array.isArray(fresh.apps)) setData({...publicOnly(fresh, built.igorUrl), origin: 'live', igorUrl: built.igorUrl});
+        if (wellFormed(fresh)) setData({...publicOnly(fresh, built.igorUrl), origin: 'live', igorUrl: built.igorUrl});
       })
       .catch(() => {
         // Keep what the build brought
