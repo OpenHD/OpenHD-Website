@@ -104,8 +104,8 @@ export function wellFormed(data: any): boolean {
   const c = data?.catalog;
   return (
     isObject(c) &&
-    listOf(c.manufacturers) &&
-    listOf(c.devices) &&
+    listOf(c.manufacturers, (m) => isObject(m) && typeof m.slug === 'string' && typeof m.name === 'string') &&
+    listOf(c.devices, (d) => isObject(d) && ['slug', 'name', 'manufacturer'].every((k) => typeof d[k] === 'string') && typeof d.position === 'number') &&
     listOf(c.releases) &&
     listOf(c.images, (i) => isObject(i) && ['url', 'version', 'name', 'device'].every((k) => typeof i[k] === 'string')) &&
     listOf(data.apps, (a) => isObject(a) && listOf(a.platforms, (p) => isObject(p) && (p.file === null || (isObject(p.file) && typeof p.file.url === 'string' && typeof p.file.filename === 'string'))))
@@ -149,7 +149,7 @@ export function useDownloads(): DownloadsData {
         if (!wellFormed(fresh)) return;
         const shown = publicOnly(fresh, built.igorUrl);
         // An answer without any stable image keeps what the build brought
-        if (shown.catalog.images.length > 0) setData({...shown, origin: 'live', igorUrl: built.igorUrl});
+        if (shown.catalog.images.some((i) => shown.catalog.devices.some((d) => d.slug === i.device))) setData({...shown, origin: 'live', igorUrl: built.igorUrl});
       })
       .catch(() => {
         // Keep what the build brought
