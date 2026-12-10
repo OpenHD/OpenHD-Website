@@ -1,9 +1,11 @@
 import React from 'react';
 import type { JSX } from 'react';
+import useBaseUrl from '@docusaurus/useBaseUrl';
 import ModernQRCode from './ModernQRCode';
 import styles from './AppDownloadBanner.module.css';
 
 export default function AppDownloadBanner(): JSX.Element {
+  const apkPage = useBaseUrl('/downloads#qopenhd');
   return (
     <section className={styles.appBanner}>
       <div className="container">
@@ -31,15 +33,13 @@ export default function AppDownloadBanner(): JSX.Element {
                 </div>
               </a>
               <a 
-                href="https://github.com/OpenHD/QOpenHD/releases" 
+                href={apkPage}
                 className={styles.downloadBtn}
-                target="_blank"
-                rel="noopener noreferrer"
               >
-                <i className="fab fa-github"></i>
+                <i className="fab fa-android"></i>
                 <div>
-                  <span className={styles.downloadText}>Download from</span>
-                  <span className={styles.storeName}>GitHub</span>
+                  <span className={styles.downloadText}>Download the</span>
+                  <span className={styles.storeName}>APK</span>
                 </div>
               </a>
             </div>

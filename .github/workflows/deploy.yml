@@ -93,7 +93,9 @@ jobs:
     runs-on: ubuntu-latest
     concurrency:
       group: pages-deploy
-      cancel-in-progress: false
+      # Every waiting deploy keeps its place (default: a new one replaces the waiting one);
+      # one that waited behind a newer commit of its branch is skipped below
+      queue: max
     permissions:
       contents: write
     environment:
@@ -128,7 +130,22 @@ jobs:
             [ -d current/staging ] && cp -r current/staging site/staging
           fi
 
+      # Deploys wait for each other; one that waited behind a newer commit of its branch must not replace it
+      - name: Still the newest commit? 🔎
+        id: newest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head=$(gh api "repos/${{ github.repository }}/commits/${{ github.ref_name }}" --jq .sha)
+          if [ "$head" = "${{ github.sha }}" ]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::${{ github.ref_name }} moved on to $head; this build of ${{ github.sha }} is not published"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Deploy 🚀
+        if: steps.newest.outputs.publish == 'true'
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}

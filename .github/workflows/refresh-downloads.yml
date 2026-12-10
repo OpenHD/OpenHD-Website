@@ -1,0 +1,64 @@
+name: Refresh downloads
+
+# /downloads lists what Igor (the OpenHD release server) offers. The page asks Igor again in the
+# browser, but the built page should not fall behind either: when Igor's data differs from what a
+# deployed site was built with, this rebuilds that branch with the normal Build & Deploy workflow.
+#
+# Deploys share one concurrency group that keeps only one waiting run, so a queued deploy could
+# push out the deploy of a real push. This therefore never queues behind another deploy: it waits
+# until none is running, and skips the round when one does not finish in time.
+
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: refresh-downloads
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Rebuild where Igor has news
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          busy() {
+            for status in queued in_progress waiting pending requested; do
+              [ "$(gh run list --workflow deploy.yml --status "$status" --limit 1 --json databaseId --jq length)" != 0 ] && return 0
+            done
+            return 1
+          }
+          # Up to 30 minutes for running deploys to finish; false if they do not
+          idle() {
+            for _ in $(seq 1 60); do
+              busy || return 0
+              sleep 30
+            done
+            return 1
+          }
+          check() {
+            local branch=$1 url=$2
+            state=$(node scripts/downloads-changed.js "$url") || { echo "::warning::Igor or the deployed $branch site not readable, $branch left as it is"; return 0; }
+            echo "$branch: $state"
+            [ "$state" = changed ] || return 0
+            idle || { echo "::warning::Deploys still running, $branch is refreshed next time"; return 0; }
+            gh workflow run deploy.yml --ref "$branch"
+            # Let it show up before the next check looks for running deploys
+            sleep 20
+          }
+          check production https://openhdfpv.org/downloads-data.json
+          check main https://openhdfpv.org/staging/downloads-data.json

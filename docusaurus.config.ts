@@ -259,6 +259,8 @@ const config: Config = {
   ],
 
   plugins: [
+    // Release data for /downloads from Igor (falls back to src/data/igor-downloads.snapshot.json)
+    require.resolve('./plugins/igor-downloads-plugin.js'),
     [
       '@easyops-cn/docusaurus-search-local',
       {
