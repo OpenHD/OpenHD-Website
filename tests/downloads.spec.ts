@@ -73,7 +73,7 @@ test('boards are filtered, chosen and linked; older versions, notes and checksum
   const maker = snapshot.catalog.devices.find((d) => d.slug === board).manufacturer_name;
   await page.getByRole('toolbar', {name: 'Filter by manufacturer'}).getByRole('button', {name: new RegExp(`^${esc(maker)}`)}).click();
   await expect(page.getByRole('list', {name: 'Boards'}).getByRole('button')).toHaveCount(
-    new Set(images.filter((i) => i.manufacturer === device.manufacturer).map((i) => i.device)).size,
+    new Set(images.filter((i) => snapshot.catalog.devices.find((d) => d.slug === i.device)?.manufacturer === device.manufacturer).map((i) => i.device)).size,
   );
   await page.getByRole('list', {name: 'Boards'}).getByRole('button', {name: new RegExp(esc(device.name))}).click();
   await expect(page).toHaveURL(new RegExp(`#board-${esc(board)}$`));
