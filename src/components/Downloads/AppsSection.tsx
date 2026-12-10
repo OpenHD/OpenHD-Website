@@ -33,9 +33,9 @@ export default function AppsSection({data, onHelpWanted}: {data: DownloadsData; 
                       Version {app.latest.version}
                       {app.latest.releaseDate && ` · ${formatDate(app.latest.releaseDate)}`}
                     </>
-                  ) : (
+                  ) : list.length === 0 ? (
                     'Coming soon'
-                  )}
+                  ) : null}
                 </p>
               </div>
             </div>

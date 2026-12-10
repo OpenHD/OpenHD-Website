@@ -107,7 +107,7 @@ export function wellFormed(data: any): boolean {
     listOf(c.manufacturers) &&
     listOf(c.devices) &&
     listOf(c.releases) &&
-    listOf(c.images, (i) => isObject(i) && typeof i.url === 'string') &&
+    listOf(c.images, (i) => isObject(i) && ['url', 'version', 'name', 'device'].every((k) => typeof i[k] === 'string')) &&
     listOf(data.apps, (a) => isObject(a) && listOf(a.platforms, (p) => isObject(p) && (p.file === null || (isObject(p.file) && typeof p.file.url === 'string' && typeof p.file.filename === 'string'))))
   );
 }
@@ -126,6 +126,8 @@ function publicOnly(data: any, igorUrl: string): Omit<DownloadsData, 'origin' | 
     },
     apps: (data.apps ?? []).map((app: App) => ({
       ...app,
+      // Only a stable release names the version on the public page
+      latest: app.latest && app.latest.channel === 'stable' ? app.latest : null,
       platforms: app.platforms.map((p) => ({
         ...p,
         file: p.file && p.file.channel === 'stable' && trustedUrl(p.file.url, igorUrl) ? p.file : null,
@@ -144,7 +146,10 @@ export function useDownloads(): DownloadsData {
     fetch(`${built.igorUrl}/api/site/downloads`, {signal: controller.signal, headers: {Accept: 'application/json'}})
       .then((response) => (response.ok ? response.json() : Promise.reject(new Error(String(response.status)))))
       .then((fresh) => {
-        if (wellFormed(fresh)) setData({...publicOnly(fresh, built.igorUrl), origin: 'live', igorUrl: built.igorUrl});
+        if (!wellFormed(fresh)) return;
+        const shown = publicOnly(fresh, built.igorUrl);
+        // An answer without any stable image keeps what the build brought
+        if (shown.catalog.images.length > 0) setData({...shown, origin: 'live', igorUrl: built.igorUrl});
       })
       .catch(() => {
         // Keep what the build brought

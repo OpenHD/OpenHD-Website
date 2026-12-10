@@ -80,7 +80,7 @@ function wellFormed(data) {
     listOf(c.manufacturers) &&
     listOf(c.devices) &&
     listOf(c.releases) &&
-    listOf(c.images, (i) => isObject(i) && typeof i.url === 'string') &&
+    listOf(c.images, (i) => isObject(i) && ['url', 'version', 'name', 'device'].every((k) => typeof i[k] === 'string')) &&
     listOf(data.apps, (a) => isObject(a) && listOf(a.platforms, (p) => isObject(p) && (p.file === null || (isObject(p.file) && typeof p.file.url === 'string' && typeof p.file.filename === 'string'))))
   );
 }
@@ -107,6 +107,8 @@ function publicOnly(data, base = IGOR_URL) {
     },
     apps: (data.apps ?? []).map((app) => ({
       ...app,
+      // Only a stable release names the version on the public page
+      latest: app.latest && app.latest.channel === 'stable' ? app.latest : null,
       platforms: app.platforms.map((p) => ({
         ...p,
         file: p.file && p.file.channel === 'stable' && trustedUrl(p.file.url, base) ? p.file : null,

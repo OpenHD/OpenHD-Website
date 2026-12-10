@@ -203,16 +203,20 @@ test('a live answer the page cannot render keeps the build data', async ({page})
 });
 
 test('the help dialog has a filled primary button', async ({page}) => {
+  // Platforms with a pinned GitHub installer (FALLBACK_FILES in extras.ts) always offer a download
+  const pinned = ['imagewriter-windows', 'imagewriter-ubuntu-noble', 'imagewriter-ubuntu-jammy'];
+  const missing = built.apps.find((a: any) => a.slug === 'imagewriter').platforms.find((p: any) => !pinned.includes(p.slug));
+  test.skip(!missing, 'needs an ImageWriter platform without a pinned installer');
   await page.route(IGOR, async (route) => {
     const data = structuredClone(built);
-    const iw = data.apps.find((a: any) => a.slug === 'imagewriter');
-    iw.platforms[iw.platforms.length - 1].file = null;
+    // A platform without a pinned GitHub installer, so it really has no download
+    data.apps.find((a: any) => a.slug === 'imagewriter').platforms.find((p: any) => p.slug === missing.slug).file = null;
     await route.fulfill({json: data, headers: {'Access-Control-Allow-Origin': '*'}});
   });
   const response = page.waitForResponse(IGOR);
   await page.goto('/downloads');
   await response;
-  await page.getByRole('button', {name: /not available yet/}).first().click();
+  await page.getByRole('button', {name: new RegExp(`${esc(missing.label)}.*not available yet`)}).first().click();
   const telegram = page.getByRole('dialog').getByRole('link', {name: /Telegram/});
   await expect(telegram).toBeVisible();
   const background = await telegram.evaluate((el) => getComputedStyle(el).backgroundImage);
