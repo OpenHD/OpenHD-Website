@@ -108,7 +108,7 @@ export function wellFormed(data: any): boolean {
     listOf(c.devices) &&
     listOf(c.releases) &&
     listOf(c.images, (i) => isObject(i) && typeof i.url === 'string') &&
-    listOf(data.apps, (a) => isObject(a) && listOf(a.platforms, (p) => isObject(p) && (p.file === null || (isObject(p.file) && typeof p.file.url === 'string'))))
+    listOf(data.apps, (a) => isObject(a) && listOf(a.platforms, (p) => isObject(p) && (p.file === null || (isObject(p.file) && typeof p.file.url === 'string' && typeof p.file.filename === 'string'))))
   );
 }
 

@@ -69,6 +69,30 @@ function trustedUrl(url, base = IGOR_URL) {
   }
 }
 
+const isObject = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
+const listOf = (v, ok = isObject) => Array.isArray(v) && v.every(ok);
+
+/** Same rule as wellFormed() in src/components/Downloads/data.ts: only data the page can render */
+function wellFormed(data) {
+  const c = data?.catalog;
+  return (
+    isObject(c) &&
+    listOf(c.manufacturers) &&
+    listOf(c.devices) &&
+    listOf(c.releases) &&
+    listOf(c.images, (i) => isObject(i) && typeof i.url === 'string') &&
+    listOf(data.apps, (a) => isObject(a) && listOf(a.platforms, (p) => isObject(p) && (p.file === null || (isObject(p.file) && typeof p.file.url === 'string' && typeof p.file.filename === 'string'))))
+  );
+}
+
+/** Rejects answers the page cannot render, and an empty catalog, so the snapshot is used instead */
+function checked(data, base) {
+  if (!wellFormed(data)) throw new Error('Igor answered with data the page cannot render');
+  const result = publicOnly(data, base);
+  if (result.catalog.images.length === 0) throw new Error('Igor answered without any stable image');
+  return result;
+}
+
 /** Development builds are for invited testers; the public page never lists them */
 function publicOnly(data, base = IGOR_URL) {
   const catalog = data.catalog ?? {};
@@ -93,12 +117,12 @@ function publicOnly(data, base = IGOR_URL) {
 
 async function loadDownloads(base = IGOR_URL) {
   try {
-    return publicOnly(await getJson(`${base}/api/site/downloads`), base);
+    return checked(await getJson(`${base}/api/site/downloads`), base);
   } catch (error) {
     // An Igor without this endpoint answers 401 or 404
     if (![401, 403, 404].includes(error.status)) throw error;
   }
-  return publicOnly(await composeFromFeeds(base), base);
+  return checked(await composeFromFeeds(base), base);
 }
 
 module.exports = function igorDownloadsPlugin() {
@@ -125,6 +149,7 @@ module.exports = function igorDownloadsPlugin() {
 
 module.exports.loadDownloads = loadDownloads;
 module.exports.publicOnly = publicOnly;
+module.exports.wellFormed = wellFormed;
 module.exports.trustedUrl = trustedUrl;
 
 if (require.main === module) {

@@ -218,3 +218,21 @@ test('the help dialog has a filled primary button', async ({page}) => {
   const background = await telegram.evaluate((el) => getComputedStyle(el).backgroundImage);
   expect(background).toContain('gradient');
 });
+
+test('the build rejects Igor answers the page cannot render', async () => {
+  const {wellFormed, loadDownloads} = require('../plugins/igor-downloads-plugin.js');
+  expect(wellFormed(built)).toBe(true);
+  const noFilename = structuredClone(built);
+  const platform = noFilename.apps.flatMap((a: any) => a.platforms).find((p: any) => p.file);
+  test.skip(!platform, 'needs an app file');
+  delete platform.file.filename;
+  expect(wellFormed(noFilename)).toBe(false);
+  expect(wellFormed({generated: 'x'})).toBe(false);
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = (async () => new Response(JSON.stringify({generated: 'x', source: 'y'}), {status: 200})) as typeof fetch;
+  try {
+    await expect(loadDownloads('https://igor.example')).rejects.toThrow(/cannot render/);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
