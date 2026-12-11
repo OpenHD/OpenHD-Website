@@ -134,9 +134,14 @@ export default function ImageBrowser({data}: {data: DownloadsData}) {
       setSelected(slug);
       document.getElementById('images')?.scrollIntoView({block: 'start'});
     };
+    // Back/forward or a new link is a new request, even to a hash handled before
+    const onHashChange = () => {
+      handledHash.current = null;
+      fromHash();
+    };
     fromHash();
-    window.addEventListener('hashchange', fromHash);
-    return () => window.removeEventListener('hashchange', fromHash);
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
   }, [boards]);
 
   // A filter whose boards are gone after a refresh falls back to all boards

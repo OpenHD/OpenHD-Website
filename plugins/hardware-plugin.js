@@ -88,6 +88,8 @@ const FIELDS = {
   since: (v) => isObject(v) && Object.values(v).every(str),
 };
 const entryOk = (e) => isObject(e) && str(e.id) && str(e.name) && Object.entries(e).every(([k, v]) => (FIELDS[k] ? FIELDS[k](v) : scalar(v)));
+// Manufacturer icons name a local file (static/img/manufacturers/<key>-mono.svg); anything else is dropped
+const iconKey = (v) => (typeof v === 'string' && /^[a-z0-9][a-z0-9-]*$/.test(v) ? v : null);
 const MAKER = shape({id: FIELDS.id, name: str, website: str, description: str, logo: shape({file: str}), imagewriter: shape({icon: str})}, ['id', 'name']);
 const TARGET = shape({id: FIELDS.id, name: str, boards: strings, archived: (v) => typeof v === 'boolean'}, ['id', 'name']);
 
@@ -137,7 +139,7 @@ function prepare(hw, base = HARDWARE_URL) {
   const refs = (kindKey, ids) => (Array.isArray(ids) ? ids.map((id) => ref(kindKey, id)).filter(Boolean) : []);
   const maker = (id) => {
     const m = makers.get(id);
-    return m ? {id: m.id, name: m.name, website: safeUrl(m.website), logo: imageUrl(m.logo?.file, base), icon: m.imagewriter?.icon ?? null} : null;
+    return m ? {id: m.id, name: m.name, website: safeUrl(m.website), logo: imageUrl(m.logo?.file, base), icon: iconKey(m.imagewriter?.icon)} : null;
   };
 
   const items = [];

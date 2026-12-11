@@ -164,3 +164,29 @@ test('remote data the pages cannot render is refused, so the build uses the snap
   }
   expect(plugin.safeUrl('javascript:alert(1)')).toBeNull();
 });
+
+test('a manufacturer icon from the feed is only a local file key', () => {
+  const hw = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'hardware.snapshot.json'), 'utf8'));
+  const m = hw.manufacturers.find((x: any) => x.imagewriter?.icon);
+  m.imagewriter.icon = 'x") , url("https://example.com/track';
+  const item = plugin.prepare(hw).items.find((i: any) => i.maker?.id === m.id);
+  expect(item.maker.icon).toBeNull();
+});
+
+test('going back to a board link after a missing one selects it again', async ({page}) => {
+  const downloads = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'build', 'downloads-data.json'), 'utf8'));
+  const withImage = new Set(downloads.catalog.images.map((i: any) => i.device));
+  const missing = downloads.catalog.devices.find((d: any) => !withImage.has(d.slug));
+  test.skip(!missing, 'every device has an image');
+  await page.route(IGOR, (route) => route.abort());
+  await page.goto('/downloads');
+  const buttons = page.locator('[aria-label="Boards"] li');
+  const second = await buttons.nth(1).getAttribute('id');
+  await page.goto(`/downloads#${second}`);
+  await expect(page.locator(`#${second} button`)).toHaveAttribute('aria-current', 'true');
+  await page.evaluate((slug) => (window.location.hash = `board-${slug}`), missing.slug);
+  await expect(page.getByRole('status').filter({hasText: 'no stable image'})).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('status').filter({hasText: 'no stable image'})).toHaveCount(0);
+  await expect(page.locator(`#${second} button`)).toHaveAttribute('aria-current', 'true');
+});
