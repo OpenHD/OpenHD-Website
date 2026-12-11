@@ -42,11 +42,64 @@ async function getJson(url) {
 const isObject = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
-/** Only data the pages can render: known schema version, every kind a list of entries with id and name */
+const STATUSES = ['recommended', 'supported', 'experimental', 'limited', 'unsupported'];
+const str = (v) => typeof v === 'string';
+const num = (v) => typeof v === 'number' && Number.isFinite(v);
+const listOf = (ok) => (v) => Array.isArray(v) && v.every(ok);
+const strings = listOf(str);
+const shape = (fields, required = []) => (v) =>
+  isObject(v) && required.every((k) => k in v) && Object.entries(fields).every(([k, ok]) => v[k] === undefined || ok(v[k]));
+const scalar = (v) => str(v) || num(v) || typeof v === 'boolean';
+
+/** Every field the catalog pages read, with the shape they expect. Any other field must be a plain value. */
+const FIELDS = {
+  id: (v) => str(v) && ID.test(v),
+  name: str,
+  aliases: strings,
+  summary: str,
+  notes: str,
+  warnings: strings,
+  lifecycle: (v) => ['active', 'legacy', 'discontinued'].includes(v),
+  support: (v) => isObject(v) && Object.values(v).every((s) => STATUSES.includes(s)),
+  roles: listOf((r) => r === 'air' || r === 'ground'),
+  tags: strings,
+  sources: strings,
+  docs: str,
+  links: listOf(shape({url: str, label: str, type: str}, ['url'])),
+  images: listOf(shape({file: str, alt: str, source: str, license: str, author: str}, ['file', 'alt', 'source'])),
+  price: shape({usd: num, range: str, checked: str}),
+  verified: (v) => typeof v === 'boolean',
+  manufacturer: str,
+  target: str,
+  chipset: str,
+  boards: strings,
+  cameras: strings,
+  adapters: strings,
+  firmware: strings,
+  interfaces: strings,
+  encoding: strings,
+  features: strings,
+  bands: strings,
+  usb_ids: strings,
+  max_fps: listOf(num),
+  antennas: listOf(shape({count: num, connector: str}, ['count', 'connector'])),
+  ranking: shape({air: num, ground: num}),
+  power: shape({voltage: str, current_max: str, idle: str}),
+  since: (v) => isObject(v) && Object.values(v).every(str),
+};
+const entryOk = (e) => isObject(e) && str(e.id) && str(e.name) && Object.entries(e).every(([k, v]) => (FIELDS[k] ? FIELDS[k](v) : scalar(v)));
+const MAKER = shape({id: FIELDS.id, name: str, website: str, description: str, logo: shape({file: str}), imagewriter: shape({icon: str})}, ['id', 'name']);
+const TARGET = shape({id: FIELDS.id, name: str, boards: strings, archived: (v) => typeof v === 'boolean'}, ['id', 'name']);
+
+/** Only data the pages can render: known schema version and every entry in the shape the pages read */
 function wellFormed(hw) {
   if (!isObject(hw) || hw.schema_version !== SCHEMA_VERSION) return false;
-  const entries = (k) => Array.isArray(hw[k]) && hw[k].every((e) => isObject(e) && typeof e.id === 'string' && ID.test(e.id) && typeof e.name === 'string');
-  return ['manufacturers', 'targets', ...KINDS.map((k) => k.key)].every(entries) && hw.boards.length > 0;
+  return (
+    listOf(MAKER)(hw.manufacturers) &&
+    listOf(TARGET)(hw.targets) &&
+    KINDS.every((k) => listOf(entryOk)(hw[k.key])) &&
+    hw.boards.length > 0
+  );
 }
 
 /** Links leave only to https (or http for old vendor pages) – never javascript: or data: */
@@ -138,6 +191,7 @@ function cardOf(item) {
 async function loadHardware(base = HARDWARE_URL) {
   const hw = await getJson(`${base}/hardware.json`);
   if (!wellFormed(hw)) throw new Error('the hardware database answered with data this site cannot render');
+  prepare(hw, base); // anything prepare() trips over counts as unusable too
   return hw;
 }
 
@@ -147,15 +201,18 @@ module.exports = function hardwarePlugin(context) {
   return {
     name: 'hardware-catalog',
     async loadContent() {
+      // Remote data is checked and prepared here, so whatever is wrong with it ends in the snapshot, not in a failed build
       try {
-        return {hw: await loadHardware(), origin: 'build', base: HARDWARE_URL};
+        const hw = await loadHardware();
+        return {data: prepare(hw), commit: hw.commit ?? null, origin: 'build'};
       } catch (error) {
         console.warn(`[hardware-catalog] ${error.message}; using the snapshot`);
-        return {hw: JSON.parse(fs.readFileSync(SNAPSHOT, 'utf8')), origin: 'snapshot', base: HARDWARE_URL};
+        const hw = JSON.parse(fs.readFileSync(SNAPSHOT, 'utf8'));
+        return {data: prepare(hw), commit: hw.commit ?? null, origin: 'snapshot'};
       }
     },
     async contentLoaded({content, actions}) {
-      const data = prepare(content.hw, content.base);
+      const {data} = content;
       const meta = {commit: data.commit, generated: data.generated, license: data.license, repo: data.repo, kinds: data.kinds, lines: data.lines, origin: content.origin};
       const catalog = await actions.createData('catalog.json', JSON.stringify({...meta, items: data.items.map(cardOf)}));
       actions.addRoute({path: route('/hardware'), component: '@site/src/components/Hardware/CatalogPage.tsx', modules: {catalog}, exact: true});
@@ -165,13 +222,15 @@ module.exports = function hardwarePlugin(context) {
       }
     },
     async postBuild({content, outDir}) {
-      fs.writeFileSync(path.join(outDir, PUBLISHED_FILE), JSON.stringify({commit: content.hw.commit ?? null, origin: content.origin, ...prepare(content.hw, content.base)}));
+      fs.writeFileSync(path.join(outDir, PUBLISHED_FILE), JSON.stringify({...content.data, commit: content.commit, origin: content.origin}));
     },
   };
 };
 
 module.exports.prepare = prepare;
 module.exports.wellFormed = wellFormed;
+module.exports.loadHardware = loadHardware;
+module.exports.HARDWARE_URL = HARDWARE_URL;
 module.exports.safeUrl = safeUrl;
 module.exports.KINDS = KINDS;
 

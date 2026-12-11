@@ -53,9 +53,10 @@ jobs:
           }
           check() {
             local branch=$1 site=$2
-            state=$(node scripts/downloads-changed.js "$site/downloads-data.json") || { echo "::warning::Igor or the deployed $branch site not readable, $branch left as it is"; return 0; }
+            # Either check failing only skips its own signal: an Igor outage does not hold back hardware updates
+            state=$(node scripts/downloads-changed.js "$site/downloads-data.json") || { echo "::warning::Igor or the deployed $branch downloads not readable"; state=unchanged; }
             # The hardware catalog: rebuild when the hardware database has a newer commit
-            hardware=$(node scripts/hardware-changed.js "$site/hardware-data.json") || { echo "::warning::Hardware database not readable for $branch"; hardware=unchanged; }
+            hardware=$(node scripts/hardware-changed.js "$site/hardware-data.json") || { echo "::warning::Hardware database or the deployed $branch catalog not readable"; hardware=unchanged; }
             echo "$branch: downloads $state, hardware $hardware"
             [ "$state" = changed ] || [ "$hardware" = changed ] || return 0
             idle || { echo "::warning::Deploys still running, $branch is refreshed next time"; return 0; }

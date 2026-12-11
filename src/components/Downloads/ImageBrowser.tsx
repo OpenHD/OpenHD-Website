@@ -104,6 +104,8 @@ export default function ImageBrowser({data}: {data: DownloadsData}) {
   const [maker, setMaker] = useState<string>('all');
   const [selected, setSelected] = useState<string | null>(null);
   const [showOlder, setShowOlder] = useState(false);
+  // A link to a board without a stable image says so, instead of quietly showing another board
+  const [missing, setMissing] = useState<string | null>(null);
   const detail = useRef<HTMLDivElement>(null);
 
   // Links like /downloads#board-rock5b open that board: once per link, also when the board only comes with Igor's answer
@@ -115,10 +117,15 @@ export default function ImageBrowser({data}: {data: DownloadsData}) {
       const slug = hash.match(/^#board-(.+)$/)?.[1];
       if (!slug) {
         handledHash.current = hash;
+        setMissing(null);
         return;
       }
-      if (!boards.some((b) => b.device.slug === slug)) return; // maybe in fresher data
+      if (!boards.some((b) => b.device.slug === slug)) {
+        setMissing(slug); // maybe in fresher data: not marked as handled
+        return;
+      }
       handledHash.current = hash;
+      setMissing(null);
       setMaker('all');
       setSelected(slug);
       document.getElementById('images')?.scrollIntoView({block: 'start'});
@@ -138,6 +145,7 @@ export default function ImageBrowser({data}: {data: DownloadsData}) {
     setShowOlder(false);
     window.history.replaceState(null, '', `#board-${slug}`);
     handledHash.current = `#board-${slug}`;
+    setMissing(null);
     // On narrow screens the details are below the list
     if (window.matchMedia('(max-width: 996px)').matches) {
       requestAnimationFrame(() => detail.current?.scrollIntoView({behavior: 'smooth', block: 'start'}));
@@ -152,6 +160,11 @@ export default function ImageBrowser({data}: {data: DownloadsData}) {
 
   return (
     <div className={styles.browser}>
+      {missing && (
+        <p className={styles.missingBoard} role="status">
+          There is no stable image for {data.catalog.devices.find((d) => d.slug === missing)?.name ?? `“${missing.slice(0, 60)}”`} right now. Pick your board below, or ask in the community for test builds.
+        </p>
+      )}
       <div className={styles.makerFilter} role="toolbar" aria-label="Filter by manufacturer">
         <button type="button" aria-pressed={activeMaker === 'all'} className={styles.chip} onClick={() => setMaker('all')}>
           All boards <span className={styles.chipCount}>{boards.length}</span>

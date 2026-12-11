@@ -2,7 +2,7 @@ import type {ReactNode} from 'react';
 import clsx from 'clsx';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
-import {usePluginData} from '@docusaurus/useGlobalData';
+import {useDownloads} from '../Downloads/data';
 import styles from './Hardware.module.css';
 import {type Item, type Meta, type Ref, SPECS, issueUrl, statusOf} from './model';
 import {LifecycleBadge, Media, Notes, StatusBadge} from './parts';
@@ -29,9 +29,12 @@ export default function DetailPage({entry}: {entry: Meta & {item: Item}}): React
   const {item, lines, kinds, repo} = entry;
   const kind = kinds.find((k) => k.slug === item.kind)!;
   const specs = (SPECS[item.kind] ?? []).map(([label, get]) => [label, get(item as unknown as Record<string, unknown>)] as const).filter(([, v]) => v);
-  // Only when /downloads lists a stable image for it; test builds are for invited testers
-  const downloads = usePluginData('igor-downloads') as {catalog?: {images?: {device: string}[]}} | undefined;
-  const hasImage = !!item.target && !!downloads?.catalog?.images?.some((i) => i.device === item.target!.id);
+  // Exactly when /downloads lists the board: same data (Igor live in the browser, the build's data before and as fallback),
+  // a stable image for the target and a device row for it. Test builds are for invited testers.
+  const downloads = useDownloads();
+  const targetId = item.target?.id;
+  const hasImage =
+    !!targetId && downloads.catalog.devices.some((d) => d.slug === targetId) && downloads.catalog.images.some((i) => i.device === targetId);
   const canDownload = hasImage && !item.target!.archived && item.lifecycle !== 'discontinued';
   const description = item.summary ?? `${item.name} with OpenHD: status per version, specs and guides.`;
   const price = item.price;

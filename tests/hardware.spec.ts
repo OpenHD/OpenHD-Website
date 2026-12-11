@@ -1,6 +1,9 @@
 import {test, expect, type Page} from '@playwright/test';
 import fs from 'fs';
 import path from 'path';
+import {createRequire} from 'module';
+
+const plugin = createRequire(__filename)('../plugins/hardware-plugin.js');
 
 // What the served build was made with (the hardware database at build time, or the snapshot)
 const built = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'build', 'hardware-data.json'), 'utf8'));
@@ -109,4 +112,55 @@ test('the docs sidebar and the navbar lead to the catalog', async ({page}, info)
     await expect(page.getByRole('link', {name: 'Hardware', exact: true}).first()).toHaveAttribute('href', /\/hardware$/);
     await expect(page.getByRole('link', {name: 'Hardware catalog'})).toHaveAttribute('href', /\/hardware$/);
   }
+});
+
+test('a role in a link does not hide other kinds', async ({page}) => {
+  await page.goto('/hardware?kind=camera&role=air');
+  const cameras = items.filter((i) => i.kind === 'camera' && i.lifecycle !== 'discontinued');
+  await expect(page.locator('main ul li a h2')).toHaveCount(cameras.length);
+});
+
+test('the download button follows the data /downloads shows, also Igor\'s live answer', async ({page}) => {
+  const downloads = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'build', 'downloads-data.json'), 'utf8'));
+  const withImage = new Set(downloads.catalog.images.map((i: any) => i.device));
+  const board = boards.find((b) => b.target && !withImage.has(b.target.id) && b.lifecycle !== 'discontinued' && downloads.catalog.devices.some((d: any) => d.slug === b.target.id));
+  test.skip(!board, 'every board has an image');
+  const live = structuredClone(downloads);
+  live.catalog.images.push({...live.catalog.images[0], id: 'live-new', device: board.target.id, name: `${board.target.name} image`});
+  await page.route(IGOR, (route) => route.fulfill({json: live, headers: {'Access-Control-Allow-Origin': '*'}}));
+  await page.goto(board.path);
+  await page.getByRole('link', {name: `Download image (${board.target.name})`}).click();
+  await expect(page.locator(`#board-${board.target.id} button`)).toHaveAttribute('aria-current', 'true');
+});
+
+test('a link to a board without a stable image says so on /downloads', async ({page}) => {
+  const downloads = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'build', 'downloads-data.json'), 'utf8'));
+  const withImage = new Set(downloads.catalog.images.map((i: any) => i.device));
+  const device = downloads.catalog.devices.find((d: any) => !withImage.has(d.slug));
+  test.skip(!device, 'every device has an image');
+  await page.route(IGOR, (route) => route.abort());
+  await page.goto(`/downloads#board-${device.slug}`);
+  await expect(page.getByRole('status').filter({hasText: 'no stable image'})).toContainText(device.name);
+  await page.locator('[aria-label="Boards"] button').first().click();
+  await expect(page.getByRole('status').filter({hasText: 'no stable image'})).toHaveCount(0);
+});
+
+test('remote data the pages cannot render is refused, so the build uses the snapshot', () => {
+  const hw = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'hardware.snapshot.json'), 'utf8'));
+  expect(plugin.wellFormed(hw)).toBe(true);
+  const broken = [
+    (h: any) => (h.boards[0].links = {}),
+    (h: any) => (h.boards[0].support = {'2.6': 'great'}),
+    (h: any) => (h.boards[0].images = [{file: 'x'}]),
+    (h: any) => (h.wifi[0].antennas = [{count: '2'}]),
+    (h: any) => (h.cameras[0].sensor = {name: 'x'}),
+    (h: any) => (h.schema_version = 2),
+    (h: any) => (h.boards = []),
+  ];
+  for (const breakIt of broken) {
+    const h = structuredClone(hw);
+    breakIt(h);
+    expect(plugin.wellFormed(h), breakIt.toString()).toBe(false);
+  }
+  expect(plugin.safeUrl('javascript:alert(1)')).toBeNull();
 });

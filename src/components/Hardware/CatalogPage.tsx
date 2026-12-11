@@ -25,12 +25,14 @@ const DEFAULTS: Filters = {kind: 'board', q: '', line: '2.6', status: 'all', rol
 function fromQuery(search: string, catalog: Catalog): Filters {
   const p = new URLSearchParams(search);
   const pick = <T extends string>(key: string, allowed: readonly string[], fallback: T) => (allowed.includes(p.get(key) ?? '') ? (p.get(key) as T) : fallback);
+  const kind = pick('kind', catalog.kinds.map((k) => k.slug), DEFAULTS.kind);
   return {
-    kind: pick('kind', catalog.kinds.map((k) => k.slug), DEFAULTS.kind),
+    kind,
     q: (p.get('q') ?? '').slice(0, 80),
     line: pick('line', catalog.lines.map((l) => l.line), DEFAULTS.line),
     status: pick('status', ['all', 'works', 'recommended'], DEFAULTS.status),
-    role: pick('role', ['any', 'air', 'ground'], DEFAULTS.role),
+    // Only boards have a role; a role in a camera link would hide every camera behind a hidden filter
+    role: kind === 'board' ? pick('role', ['any', 'air', 'ground'], DEFAULTS.role) : 'any',
     maker: p.get('maker') && /^[a-z0-9-]+$/.test(p.get('maker')!) ? p.get('maker')! : 'all',
     old: p.get('old') === '1',
   };
@@ -97,7 +99,7 @@ export default function CatalogPage({catalog}: {catalog: Catalog}): ReactNode {
       if (!f.old && c.lifecycle === 'discontinued' && !f.q) return false;
       if (f.status === 'recommended' && s !== 'recommended') return false;
       if (f.status === 'works' && !WORKS.has(s)) return false;
-      if (f.role !== 'any' && !(c.roles ?? []).includes(f.role)) return false;
+      if (f.kind === 'board' && f.role !== 'any' && !(c.roles ?? []).includes(f.role)) return false;
       if (f.maker !== 'all' && c.maker?.id !== f.maker) return false;
       return matches(c, f.q);
     });
