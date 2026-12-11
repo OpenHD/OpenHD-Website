@@ -191,18 +191,20 @@ test('going back to a board link after a missing one selects it again', async ({
   await expect(page.locator(`#${second} button`)).toHaveAttribute('aria-current', 'true');
 });
 
-test('only entries with a download target ask Igor', async ({page}) => {
+test('only pages that can show a download or the note ask Igor', async ({page}) => {
   let asked = 0;
   await page.route(IGOR, (route) => {
     asked++;
     return route.abort();
   });
-  const camera = items.find((i) => i.kind === 'camera');
-  await page.goto(camera.path);
-  await expect(page.locator('main h1')).toBeVisible();
-  await page.waitForLoadState('networkidle');
-  expect(asked).toBe(0);
-  for (const board of [boards.find((b) => b.target && !b.target.archived), boards.find((b) => b.target?.archived)].filter(Boolean)) {
+  const quiet = [items.find((i) => i.kind === 'camera'), boards.find((b) => b.target && b.lifecycle === 'discontinued')].filter(Boolean);
+  for (const entry of quiet) {
+    await page.goto(entry.path);
+    await expect(page.locator('main h1')).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    expect(asked, entry.id).toBe(0);
+  }
+  for (const board of [boards.find((b) => b.target && !b.target.archived && b.lifecycle !== 'discontinued'), boards.find((b) => b.target?.archived && b.lifecycle !== 'discontinued')].filter(Boolean)) {
     asked = 0;
     await page.goto(board.path);
     await expect.poll(() => asked, board.id).toBeGreaterThan(0);

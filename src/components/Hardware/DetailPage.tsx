@@ -32,8 +32,8 @@ export default function DetailPage({entry}: {entry: Meta & {item: Item}}): React
   // Exactly when /downloads lists the board: same data (Igor live in the browser, the build's data before and as fallback),
   // a stable image for the target and a device row for it. Test builds are for invited testers.
   const targetId = item.target?.id;
-  // Only entries with a download target ask Igor; archived ones too, so the page says what /downloads shows
-  const downloads = useDownloads(!!targetId);
+  // Igor is asked only where its answer shows: the download button or the note (archived targets too, so the note matches /downloads)
+  const downloads = useDownloads(!!targetId && item.lifecycle !== 'discontinued');
   const hasImage =
     !!targetId && downloads.catalog.devices.some((d) => d.slug === targetId) && downloads.catalog.images.some((i) => i.device === targetId);
   const canDownload = hasImage && !item.target!.archived && item.lifecycle !== 'discontinued';
