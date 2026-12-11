@@ -1,5 +1,6 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import clsx from 'clsx';
+import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import styles from './Downloads.module.css';
 import {compareVersions, Device, DownloadsData, formatDate, formatSize, Image, ImageRelease} from './data';
 import {CopyButton, ManufacturerIcon} from './parts';
@@ -104,6 +105,9 @@ export default function ImageBrowser({data}: {data: DownloadsData}) {
   const [maker, setMaker] = useState<string>('all');
   const [selected, setSelected] = useState<string | null>(null);
   const [showOlder, setShowOlder] = useState(false);
+  // The board ids are anchors other pages link to (the hardware catalog); tell the build's link check about them
+  const brokenLinks = useBrokenLinks();
+  for (const b of boards) brokenLinks.collectAnchor(`board-${b.device.slug}`);
   // A link to a board without a stable image says so, instead of quietly showing another board
   const [missing, setMissing] = useState<string | null>(null);
   const detail = useRef<HTMLDivElement>(null);
