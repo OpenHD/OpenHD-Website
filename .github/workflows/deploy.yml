@@ -22,6 +22,11 @@ on:
       - main
       - production
   workflow_dispatch:
+    inputs:
+      require_live_data:
+        description: Fail instead of building from the Igor or hardware snapshot (set by the scheduled refresh)
+        type: boolean
+        default: false
 
 jobs:
   build:
@@ -60,6 +65,8 @@ jobs:
 
       - name: Build website 🔧
         run: pnpm build
+        env:
+          REQUIRE_LIVE_DATA: ${{ github.event_name == 'workflow_dispatch' && inputs.require_live_data || false }}
 
       - name: Create offline archive 📦
         if: github.event_name != 'pull_request'

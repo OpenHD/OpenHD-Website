@@ -191,7 +191,7 @@ test('going back to a board link after a missing one selects it again', async ({
   await expect(page.locator(`#${second} button`)).toHaveAttribute('aria-current', 'true');
 });
 
-test('only entries with a current download target ask Igor', async ({page}) => {
+test('only entries with a download target ask Igor', async ({page}) => {
   let asked = 0;
   await page.route(IGOR, (route) => {
     asked++;
@@ -202,7 +202,23 @@ test('only entries with a current download target ask Igor', async ({page}) => {
   await expect(page.locator('main h1')).toBeVisible();
   await page.waitForLoadState('networkidle');
   expect(asked).toBe(0);
-  const board = boards.find((b) => b.target && !b.target.archived);
-  await page.goto(board.path);
-  await expect.poll(() => asked).toBeGreaterThan(0);
+  for (const board of [boards.find((b) => b.target && !b.target.archived), boards.find((b) => b.target?.archived)].filter(Boolean)) {
+    asked = 0;
+    await page.goto(board.path);
+    await expect.poll(() => asked, board.id).toBeGreaterThan(0);
+  }
+});
+
+test('REQUIRE_LIVE_DATA turns the snapshot fallback into a failed build', async () => {
+  const run = (mod: string) =>
+    require('child_process').spawnSync(process.execPath, ['-e', `require('./plugins/${mod}')({baseUrl: '/'}).loadContent().then(() => process.exit(0), (e) => { console.error(e.message); process.exit(3); })`], {
+      cwd: path.join(__dirname, '..'),
+      env: {...process.env, REQUIRE_LIVE_DATA: 'true', IGOR_URL: 'http://127.0.0.1:9', HARDWARE_URL: 'http://127.0.0.1:9'},
+      encoding: 'utf8',
+    });
+  for (const mod of ['igor-downloads-plugin.js', 'hardware-plugin.js']) {
+    const r = run(mod);
+    expect(r.status, `${mod}: ${r.stderr}`).toBe(3);
+    expect(r.stderr).toContain('REQUIRE_LIVE_DATA');
+  }
 });

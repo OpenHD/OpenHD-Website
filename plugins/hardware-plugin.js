@@ -208,6 +208,8 @@ module.exports = function hardwarePlugin(context) {
         const hw = await loadHardware();
         return {data: prepare(hw), commit: hw.commit ?? null, origin: 'build'};
       } catch (error) {
+        // Scheduled refreshes must not publish the snapshot over newer live data
+        if (process.env.REQUIRE_LIVE_DATA === 'true') throw new Error(`[hardware-catalog] ${error.message}; REQUIRE_LIVE_DATA forbids the snapshot`);
         console.warn(`[hardware-catalog] ${error.message}; using the snapshot`);
         const hw = JSON.parse(fs.readFileSync(SNAPSHOT, 'utf8'));
         return {data: prepare(hw), commit: hw.commit ?? null, origin: 'snapshot'};

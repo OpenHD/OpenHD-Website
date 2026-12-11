@@ -135,6 +135,8 @@ module.exports = function igorDownloadsPlugin() {
         const data = await loadDownloads();
         return {...data, origin: 'build'};
       } catch (error) {
+        // Scheduled refreshes must not publish the snapshot over newer live data
+        if (process.env.REQUIRE_LIVE_DATA === 'true') throw new Error(`[igor-downloads] Igor did not answer (${error.message}); REQUIRE_LIVE_DATA forbids the snapshot`);
         console.warn(`[igor-downloads] Igor did not answer (${error.message}); using the snapshot`);
         return {...JSON.parse(fs.readFileSync(SNAPSHOT, 'utf8')), origin: 'snapshot'};
       }

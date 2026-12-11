@@ -59,10 +59,11 @@ jobs:
             hardware=$(node scripts/hardware-changed.js "$site/hardware-data.json") || { echo "::warning::Hardware database or the deployed $branch catalog not readable"; hardware=unchanged; }
             echo "$branch: downloads $state, hardware $hardware"
             [ "$state" = changed ] || [ "$hardware" = changed ] || return 0
-            # Without Igor the build would publish the downloads snapshot from the repo instead of what is live: wait for Igor
+            # Without Igor the build would publish the downloads snapshot from the repo instead of what is live: wait for Igor.
+            # require_live_data also fails the build if Igor or the hardware database stops answering after this check.
             [ "$state" = unreadable ] && { echo "::warning::Hardware changed but Igor is not readable, $branch is refreshed next time"; return 0; }
             idle || { echo "::warning::Deploys still running, $branch is refreshed next time"; return 0; }
-            gh workflow run deploy.yml --ref "$branch"
+            gh workflow run deploy.yml --ref "$branch" -f require_live_data=true
             # Let it show up before the next check looks for running deploys
             sleep 20
           }
