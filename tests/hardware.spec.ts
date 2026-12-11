@@ -242,3 +242,22 @@ test('guide links follow slug and id front matter to pages the build has', () =>
     }
   }
 });
+
+test('a linked board that Igor\'s live answer no longer has is shown as missing, not swapped', async ({page}) => {
+  const downloads = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'build', 'downloads-data.json'), 'utf8'));
+  const withImage = [...new Set(downloads.catalog.images.map((i: any) => i.device))].filter((s) => downloads.catalog.devices.some((d: any) => d.slug === s));
+  test.skip(withImage.length < 2, 'needs two boards with images');
+  const gone = withImage[0] as string;
+  const live = structuredClone(downloads);
+  live.catalog.images = live.catalog.images.filter((i: any) => i.device !== gone);
+  let release!: () => void;
+  const answered = new Promise<void>((r) => (release = r));
+  await page.route(IGOR, async (route) => {
+    await answered;
+    await route.fulfill({json: live, headers: {'Access-Control-Allow-Origin': '*'}});
+  });
+  await page.goto(`/downloads#board-${gone}`);
+  await expect(page.locator(`#board-${gone} button`)).toHaveAttribute('aria-current', 'true');
+  release();
+  await expect(page.getByRole('status').filter({hasText: 'no stable image'})).toBeVisible();
+});

@@ -117,8 +117,15 @@ export default function ImageBrowser({data}: {data: DownloadsData}) {
   useEffect(() => {
     const fromHash = () => {
       const hash = window.location.hash;
-      if (hash === handledHash.current) return;
       const slug = hash.match(/^#board-(.+)$/)?.[1];
+      if (hash === handledHash.current) {
+        // Fresher data without the linked board: say so instead of quietly showing another one
+        if (slug && !boards.some((b) => b.device.slug === slug)) {
+          handledHash.current = null;
+          setMissing(slug);
+        }
+        return;
+      }
       if (!slug) {
         handledHash.current = hash;
         setMissing(null);
