@@ -141,7 +141,9 @@ async function loadHardware(base = HARDWARE_URL) {
   return hw;
 }
 
-module.exports = function hardwarePlugin() {
+module.exports = function hardwarePlugin(context) {
+  // Routes include the baseUrl (/staging/ on the staging site); links in the pages do not, <Link> adds it
+  const route = (p) => `${context.baseUrl.replace(/\/+$/, '')}${p}`;
   return {
     name: 'hardware-catalog',
     async loadContent() {
@@ -156,10 +158,10 @@ module.exports = function hardwarePlugin() {
       const data = prepare(content.hw, content.base);
       const meta = {commit: data.commit, generated: data.generated, license: data.license, repo: data.repo, kinds: data.kinds, lines: data.lines, origin: content.origin};
       const catalog = await actions.createData('catalog.json', JSON.stringify({...meta, items: data.items.map(cardOf)}));
-      actions.addRoute({path: '/hardware', component: '@site/src/components/Hardware/CatalogPage.tsx', modules: {catalog}, exact: true});
+      actions.addRoute({path: route('/hardware'), component: '@site/src/components/Hardware/CatalogPage.tsx', modules: {catalog}, exact: true});
       for (const item of data.items) {
         const entry = await actions.createData(`${item.kind}-${item.id}.json`, JSON.stringify({...meta, item}));
-        actions.addRoute({path: item.path, component: '@site/src/components/Hardware/DetailPage.tsx', modules: {entry}, exact: true});
+        actions.addRoute({path: route(item.path), component: '@site/src/components/Hardware/DetailPage.tsx', modules: {entry}, exact: true});
       }
     },
     async postBuild({content, outDir}) {
