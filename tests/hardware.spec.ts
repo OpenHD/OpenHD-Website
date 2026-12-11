@@ -148,7 +148,12 @@ test('a link to a board without a stable image says so on /downloads', async ({p
 test('remote data the pages cannot render is refused, so the build uses the snapshot', () => {
   const hw = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'hardware.snapshot.json'), 'utf8'));
   expect(plugin.wellFormed(hw)).toBe(true);
+  const ranged = structuredClone(hw);
+  ranged.boards[0].support_ranges = {'2.6': 'supported', '2.6.2': 'unsupported', '>=3.0.0-rc1 <3.0.2': 'experimental'};
+  expect(plugin.wellFormed(ranged), 'version ranges are accepted').toBe(true);
+  expect(plugin.prepare(ranged).items.find((i: any) => i.id === ranged.boards[0].id).support_ranges).toEqual(ranged.boards[0].support_ranges);
   const broken = [
+    (h: any) => (h.boards[0].support_ranges = {'2.6.2': 'great'}),
     (h: any) => (h.boards[0].links = {}),
     (h: any) => (h.boards[0].support = {'2.6': 'great'}),
     (h: any) => (h.boards[0].images = [{file: 'x'}]),

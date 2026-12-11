@@ -1,8 +1,12 @@
 {
   "schema_version": 1,
   "license": "CC-BY-SA-4.0",
-  "generated": "2026-12-11T07:22:27+01:00",
-  "commit": "f062122a73ddc7e5acfdf4d8dba5c692e0dc6464",
+  "generated": "2026-12-11T09:31:52+01:00",
+  "commit": "f3bf04733ea3704cbea89fae8ba894053d443297",
+  "lines": [
+    "2.6",
+    "3.0"
+  ],
   "counts": {
     "manufacturers": 39,
     "targets": 25,
@@ -604,6 +608,15 @@
         "2.6": "unsupported"
       },
       "docs": "/hardware/jetson",
+      "images": [
+        {
+          "file": "images/boards/jetson-nano-4gb.webp",
+          "alt": "Jetson Nano 4GB",
+          "source": "Wikimedia Commons, https://commons.wikimedia.org/wiki/File:NVIDIA_Jetson_Nano_Developer_Kit_(46967518914).jpg; resized and converted to WebP",
+          "license": "CC-BY-SA-2.0",
+          "author": "Thomas Amberg"
+        }
+      ],
       "sources": [
         "website: docs/hardware/jetson.md",
         "website: docs/hardware/discontinued.md"
@@ -643,8 +656,13 @@
       "platform_id": 25,
       "soc": "RV1103 / RV1106",
       "form_factor": "sbc",
+      "notes": "3.0: RV1106 variants support intra refresh and recording to SD card.",
+      "support": {
+        "3.0": "experimental"
+      },
       "sources": [
-        "Igor devices (igor.openhdfpv.org, 2026-12-11)"
+        "Igor devices (igor.openhdfpv.org, 2026-12-11)",
+        "OpenHD tester reports, 3.0 release candidate (2026-12)"
       ],
       "cameras": []
     },
@@ -728,6 +746,15 @@
       "manufacturer": "orange-pi",
       "target": "orange-pi-zero-3w",
       "form_factor": "sbc",
+      "images": [
+        {
+          "file": "images/boards/orange-pi-zero-3w.webp",
+          "alt": "Orange Pi Zero 3W",
+          "source": "DietPi website (github.com/MichaIng/DietPi-Website, images/sbc_images/orangepizero3w.webp); resized and converted to WebP",
+          "license": "CC-BY-SA-4.0",
+          "author": "DietPi"
+        }
+      ],
       "sources": [
         "Igor devices (igor.openhdfpv.org, 2026-12-11)"
       ],
@@ -857,6 +884,15 @@
       "soc": "RK3568",
       "form_factor": "sbc",
       "docs": "/hardware/radxa",
+      "images": [
+        {
+          "file": "images/boards/radxa-rock-3a.webp",
+          "alt": "Radxa ROCK 3A",
+          "source": "DietPi website (github.com/MichaIng/DietPi-Website, images/sbc_images/rock3a.jpg); resized and converted to WebP",
+          "license": "CC-BY-SA-4.0",
+          "author": "DietPi"
+        }
+      ],
       "sources": [
         "Igor devices (igor.openhdfpv.org, 2026-12-11)"
       ],
@@ -924,6 +960,15 @@
         "2.6": "supported"
       },
       "docs": "/hardware/radxa",
+      "images": [
+        {
+          "file": "images/boards/radxa-rock-5a.webp",
+          "alt": "Radxa ROCK 5A",
+          "source": "DietPi website (github.com/MichaIng/DietPi-Website, images/sbc_images/rock5a.jpg); resized and converted to WebP",
+          "license": "CC-BY-SA-4.0",
+          "author": "DietPi"
+        }
+      ],
       "price": {
         "range": "medium"
       },
@@ -972,6 +1017,15 @@
         "2.6": "supported"
       },
       "docs": "/hardware/radxa",
+      "images": [
+        {
+          "file": "images/boards/radxa-rock-5b.webp",
+          "alt": "Radxa ROCK 5B",
+          "source": "DietPi website (github.com/MichaIng/DietPi-Website, images/sbc_images/rock5b.jpg); resized and converted to WebP",
+          "license": "CC-BY-SA-4.0",
+          "author": "DietPi"
+        }
+      ],
       "price": {
         "range": "medium"
       },
@@ -1014,19 +1068,33 @@
       ],
       "decoding": "hardware",
       "latency_tier": "low",
-      "notes": "Currently being worked on. Compact form factor.",
+      "notes": "Currently being worked on. Compact form factor.\n\n3.0: works as Air with CSI cameras (IMX708 tested). HDMI input through a 4-lane HDMI to CSI adapter such as the Geekworm C790 (22-pin connector) reaches 1080p60. 4K encoding is disabled on this board.",
       "support": {
-        "2.6": "experimental"
+        "2.6": "experimental",
+        "3.0": "experimental"
       },
       "docs": "/hardware/radxa",
+      "images": [
+        {
+          "file": "images/boards/radxa-zero-3w.webp",
+          "alt": "Radxa ZERO 3W",
+          "source": "DietPi website (github.com/MichaIng/DietPi-Website, images/sbc_images/radxazero3.jpg); resized and converted to WebP",
+          "license": "CC-BY-SA-4.0",
+          "author": "DietPi"
+        }
+      ],
       "price": {
         "range": "low"
       },
       "sources": [
         "website: docs/hardware/radxa.md",
-        "website: static/data/hardware-configurator.json"
+        "website: static/data/hardware-configurator.json",
+        "OpenHD tester reports, 3.0 release candidate (2026-12)"
       ],
-      "cameras": []
+      "cameras": [
+        "arducam-imx708-b0310",
+        "geekworm-c790"
+      ]
     },
     {
       "id": "raspberry-pi-1",
@@ -1039,6 +1107,15 @@
         "2.6": "unsupported"
       },
       "docs": "/hardware/discontinued",
+      "images": [
+        {
+          "file": "images/boards/raspberry-pi-1.webp",
+          "alt": "Raspberry Pi 1",
+          "source": "DietPi website (github.com/MichaIng/DietPi-Website, images/sbc_images/raspberrypi1.jpg); resized and converted to WebP",
+          "license": "CC-BY-SA-4.0",
+          "author": "DietPi"
+        }
+      ],
       "sources": [
         "website: docs/hardware/discontinued.md"
       ],
@@ -1079,6 +1156,15 @@
         "2.6": "supported"
       },
       "docs": "/hardware/raspberry",
+      "images": [
+        {
+          "file": "images/boards/raspberry-pi-2b-v1-2.webp",
+          "alt": "Raspberry Pi 2B v1.2",
+          "source": "DietPi website (github.com/MichaIng/DietPi-Website, images/sbc_images/raspberrypi2.jpg); resized and converted to WebP",
+          "license": "CC-BY-SA-4.0",
+          "author": "DietPi"
+        }
+      ],
       "price": {
         "range": "low"
       },
@@ -1165,6 +1251,15 @@
         "2.6": "supported"
       },
       "docs": "/hardware/raspberry",
+      "images": [
+        {
+          "file": "images/boards/raspberry-pi-3a-plus.webp",
+          "alt": "Raspberry Pi 3A+",
+          "source": "Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Raspberry_Pi_3_Model_A%2B_(1)_(cropped).jpg; resized and converted to WebP",
+          "license": "CC-BY-SA-4.0",
+          "author": "Category:Seeed Studio [1]"
+        }
+      ],
       "price": {
         "range": "low"
       },
@@ -1212,6 +1307,15 @@
         "2.6": "supported"
       },
       "docs": "/hardware/raspberry",
+      "images": [
+        {
+          "file": "images/boards/raspberry-pi-3b.webp",
+          "alt": "Raspberry Pi 3B",
+          "source": "Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Raspberry_Pi_3_Model_B.jpg; resized and converted to WebP",
+          "license": "CC0-1.0",
+          "author": "JvA43"
+        }
+      ],
       "price": {
         "range": "low"
       },
@@ -1300,6 +1404,15 @@
         "2.6": "supported"
       },
       "docs": "/hardware/raspberry",
+      "images": [
+        {
+          "file": "images/boards/raspberry-pi-3b-plus.webp",
+          "alt": "Raspberry Pi 3B+",
+          "source": "Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Raspberry_Pi_3_Model_B%2B.jpg; resized and converted to WebP",
+          "license": "CC-BY-SA-4.0",
+          "author": "the Raspberry Pi Foundation"
+        }
+      ],
       "price": {
         "range": "low"
       },
@@ -1369,6 +1482,15 @@
         "2.6": "recommended"
       },
       "docs": "/hardware/raspberry",
+      "images": [
+        {
+          "file": "images/boards/raspberry-pi-4b.webp",
+          "alt": "Raspberry Pi 4B",
+          "source": "Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Raspberry_Pi_4_Model_B_-_Top.jpg; resized and converted to WebP",
+          "license": "CC-BY-SA-4.0",
+          "author": "Laserlicht"
+        }
+      ],
       "price": {
         "range": "low"
       },
@@ -1410,6 +1532,15 @@
       "form_factor": "sbc",
       "notes": "Has no V4L2 H.264 hardware encoder and uses the PiSP libcamera pipeline (openhd_platform.h).",
       "docs": "/hardware/raspberry",
+      "images": [
+        {
+          "file": "images/boards/raspberry-pi-5.webp",
+          "alt": "Raspberry Pi 5",
+          "source": "DietPi website (github.com/MichaIng/DietPi-Website, images/sbc_images/raspberrypi5.jpg); resized and converted to WebP",
+          "license": "CC-BY-SA-4.0",
+          "author": "DietPi"
+        }
+      ],
       "sources": [
         "Igor devices (igor.openhdfpv.org, 2026-12-11)",
         "OpenHD: ohd_common/inc/openhd_platform.h"
@@ -1442,6 +1573,15 @@
         "2.6": "unsupported"
       },
       "docs": "/hardware/discontinued",
+      "images": [
+        {
+          "file": "images/boards/raspberry-pi-cm1.webp",
+          "alt": "Raspberry Pi Compute Module 1",
+          "source": "Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Raspberry_Pi_Compute_Module.jpg; resized and converted to WebP",
+          "license": "CC-BY-SA-4.0",
+          "author": "SimonWaldherr"
+        }
+      ],
       "sources": [
         "website: docs/hardware/discontinued.md"
       ],
@@ -1488,6 +1628,15 @@
         "2.6": "supported"
       },
       "docs": "/hardware/raspberry",
+      "images": [
+        {
+          "file": "images/boards/raspberry-pi-cm3-plus.webp",
+          "alt": "Raspberry Pi Compute Module 3+",
+          "source": "Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Raspberry_Pi_Compute_Module_3%2B_-_16GB.jpg; resized and converted to WebP",
+          "license": "CC-BY-2.0",
+          "author": "SparkFun Electronics"
+        }
+      ],
       "price": {
         "range": "medium"
       },
@@ -1540,6 +1689,15 @@
         "2.6": "recommended"
       },
       "docs": "/hardware/raspberry",
+      "images": [
+        {
+          "file": "images/boards/raspberry-pi-cm4.webp",
+          "alt": "Raspberry Pi Compute Module 4",
+          "source": "Raspberry Pi documentation (github.com/raspberrypi/documentation, documentation/asciidoc/computers/raspberry-pi/images/compute-module-4.jpg); resized and converted to WebP",
+          "license": "CC-BY-SA-4.0",
+          "author": "Raspberry Pi Ltd"
+        }
+      ],
       "price": {
         "range": "medium"
       },
@@ -1580,11 +1738,22 @@
       "notes": "No longer supported: newer OpenHD features need more performance.",
       "lifecycle": "discontinued",
       "support": {
-        "2.6": "unsupported"
+        "2.6": "unsupported",
+        "3.0": "unsupported"
       },
       "docs": "/hardware/discontinued",
+      "images": [
+        {
+          "file": "images/boards/raspberry-pi-zero.webp",
+          "alt": "Raspberry Pi Zero",
+          "source": "Raspberry Pi documentation (github.com/raspberrypi/documentation, documentation/asciidoc/computers/raspberry-pi/images/zero.jpg); resized and converted to WebP",
+          "license": "CC-BY-SA-4.0",
+          "author": "Raspberry Pi Ltd"
+        }
+      ],
       "sources": [
-        "website: docs/hardware/discontinued.md"
+        "website: docs/hardware/discontinued.md",
+        "OpenHD tester reports, 3.0 release candidate (2026-12)"
       ],
       "cameras": []
     },
@@ -1621,6 +1790,15 @@
         "2.6": "supported"
       },
       "docs": "/hardware/raspberry",
+      "images": [
+        {
+          "file": "images/boards/raspberry-pi-zero-2.webp",
+          "alt": "Raspberry Pi Zero 2 W",
+          "source": "Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Raspberry_Pi_Zero_2_W.jpg; resized and converted to WebP",
+          "license": "CC-BY-SA-4.0",
+          "author": "Laserlicht"
+        }
+      ],
       "price": {
         "range": "very_low"
       },
@@ -1647,11 +1825,22 @@
       "notes": "No longer supported: newer OpenHD features need more performance.",
       "lifecycle": "discontinued",
       "support": {
-        "2.6": "unsupported"
+        "2.6": "unsupported",
+        "3.0": "unsupported"
       },
       "docs": "/hardware/discontinued",
+      "images": [
+        {
+          "file": "images/boards/raspberry-pi-zero-w.webp",
+          "alt": "Raspberry Pi Zero W",
+          "source": "Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Raspberry_Pi_Zero_W_(32974172980)_(cropped).jpg; resized and converted to WebP",
+          "license": "CC-BY-SA-2.0",
+          "author": "Les Pounder from Blackpool, UK"
+        }
+      ],
       "sources": [
-        "website: docs/hardware/discontinued.md"
+        "website: docs/hardware/discontinued.md",
+        "OpenHD tester reports, 3.0 release candidate (2026-12)"
       ],
       "cameras": []
     },
@@ -1688,7 +1877,7 @@
       ],
       "decoding": "hardware",
       "latency_tier": "low",
-      "notes": "Performance depends on the hardware. Only Ubuntu 22.04 based distributions are supported. OpenHD needs special WiFi drivers and may interfere with your normal WiFi setup, so support will always be limited.",
+      "notes": "Performance depends on the hardware. 2.6: only Ubuntu 22.04 based distributions are supported. OpenHD needs special WiFi drivers and may interfere with your normal WiFi setup, so support will always be limited.\n\n3.0: a new x86 image is in the works, built as its own Debian-based distribution with full hardware acceleration. One image boots into a minimal or a desktop mode; there is no separate Ubuntu-based full image anymore.",
       "support": {
         "2.6": "supported"
       },
@@ -1698,7 +1887,8 @@
       },
       "sources": [
         "website: docs/hardware/X86.md",
-        "website: static/data/hardware-configurator.json"
+        "website: static/data/hardware-configurator.json",
+        "OpenHD tester reports, 3.0 release candidate (2026-12)"
       ],
       "cameras": [
         "flir-boson-320",
@@ -1955,13 +2145,15 @@
       "field_of_use": "Highest Quality",
       "boards": [
         "radxa-rock-5b",
-        "radxa-rock-5a"
+        "radxa-rock-5a",
+        "radxa-zero-3w"
       ],
       "part_number": "B0310",
       "notes": "Marked as recommended for Radxa, but noted that no compatible adapter appears to be available for the ROCK 5 yet. OpenHD does not support autofocus cameras; check that this is a fixed-focus variant.",
       "lifecycle": "active",
       "support": {
-        "2.6": "recommended"
+        "2.6": "recommended",
+        "3.0": "supported"
       },
       "docs": "/hardware/cameras/radxa-cameras",
       "links": [
@@ -1975,7 +2167,8 @@
       },
       "sources": [
         "website: docs/hardware/cameras/radxa-cameras.md",
-        "website: static/data/hardware-configurator.json"
+        "website: static/data/hardware-configurator.json",
+        "OpenHD tester reports, 3.0 release candidate (2026-12)"
       ]
     },
     {
@@ -2378,12 +2571,14 @@
       "field_of_use": "HDMI Source Capture",
       "boards": [
         "raspberry-pi-cm4",
-        "raspberry-pi-4b"
+        "raspberry-pi-4b",
+        "radxa-zero-3w"
       ],
-      "notes": "4 CSI lanes, up to 1080p@30fps. HDMI to CSI adapter with better bandwidth.",
+      "notes": "4 CSI lanes, up to 1080p@30fps. HDMI to CSI adapter with better bandwidth.\n\nOn the Radxa ZERO 3W (3.0) it reaches 1080p60; use the smaller 22-pin CSI connector.",
       "lifecycle": "active",
       "support": {
-        "2.6": "supported"
+        "2.6": "supported",
+        "3.0": "supported"
       },
       "docs": "/hardware/cameras/hdmi-cameras-rpi",
       "links": [
@@ -2397,7 +2592,8 @@
       },
       "sources": [
         "website: docs/hardware/cameras.md",
-        "website: static/data/hardware-configurator.json"
+        "website: static/data/hardware-configurator.json",
+        "OpenHD tester reports, 3.0 release candidate (2026-12)"
       ]
     },
     {
@@ -2631,6 +2827,15 @@
           "url": "https://www.raspberrypi.org/documentation/hardware/camera/"
         }
       ],
+      "images": [
+        {
+          "file": "images/cameras/raspberry-pi-camera-hq.webp",
+          "alt": "Raspberry Pi Camera HQ (IMX477)",
+          "source": "Raspberry Pi documentation (github.com/raspberrypi/documentation, documentation/asciidoc/accessories/camera/images/hq.jpg); resized and converted to WebP",
+          "license": "CC-BY-SA-4.0",
+          "author": "Raspberry Pi Ltd"
+        }
+      ],
       "price": {
         "usd": 50,
         "range": "medium"
@@ -2716,6 +2921,15 @@
         {
           "type": "docs",
           "url": "https://www.raspberrypi.org/documentation/hardware/camera/"
+        }
+      ],
+      "images": [
+        {
+          "file": "images/cameras/raspberry-pi-camera-v2.webp",
+          "alt": "Raspberry Pi Camera V2 (IMX219)",
+          "source": "Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Raspberry_Pi_Camera_Module_v2_with_ribbon.jpg; resized and converted to WebP",
+          "license": "CC-BY-SA-4.0",
+          "author": "the Raspberry Pi Foundation"
         }
       ],
       "price": {
@@ -2877,12 +3091,15 @@
         "2.6": "2.6.3"
       },
       "stbc_ldpc": false,
-      "notes": "Works without STBC/LDPC.",
+      "notes": "Works without STBC/LDPC, up to 2.6.3. Dropped with 2.6.4: OpenHD now supports only cards that can do both STBC and LDPC, which are always on.",
+      "lifecycle": "discontinued",
       "support": {
-        "2.6": "supported"
+        "2.6": "limited",
+        "3.0": "unsupported"
       },
       "sources": [
-        "website: docs/hardware/wifi-adapters.md"
+        "website: docs/hardware/wifi-adapters.md",
+        "OpenHD tester reports, 3.0 release candidate (2026-12)"
       ],
       "adapters": [
         "netgear-a6100"
@@ -2897,10 +3114,12 @@
       },
       "stbc_ldpc": true,
       "support": {
-        "2.6": "supported"
+        "2.6": "supported",
+        "3.0": "supported"
       },
       "sources": [
-        "website: docs/hardware/wifi-adapters.md"
+        "website: docs/hardware/wifi-adapters.md",
+        "OpenHD tester reports, 3.0 release candidate (2026-12)"
       ],
       "adapters": [
         "alfa-awus036ach",
@@ -2941,10 +3160,12 @@
       },
       "stbc_ldpc": true,
       "support": {
-        "2.6": "supported"
+        "2.6": "supported",
+        "3.0": "supported"
       },
       "sources": [
-        "website: docs/hardware/wifi-adapters.md"
+        "website: docs/hardware/wifi-adapters.md",
+        "OpenHD tester reports, 3.0 release candidate (2026-12)"
       ],
       "adapters": [
         "blm8812eu"

@@ -375,6 +375,18 @@
   gap: 0.35rem;
   margin-top: 0.35rem;
 }
+.versions {
+  margin-top: 0.5rem;
+}
+.versions p {
+  margin: 0;
+  font-size: 0.85rem;
+}
+.versions ul {
+  list-style: none;
+  padding: 0;
+  margin: 0.2rem 0 0;
+}
 .badge {
   display: inline-flex;
   align-items: center;

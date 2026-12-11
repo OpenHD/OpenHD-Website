@@ -61,6 +61,8 @@ const FIELDS = {
   warnings: strings,
   lifecycle: (v) => ['active', 'legacy', 'discontinued'].includes(v),
   support: (v) => isObject(v) && Object.values(v).every((s) => STATUSES.includes(s)),
+  // Version ranges as written in the database ("2.6.2", ">=2.6.3 <3.0"); support holds one status per line
+  support_ranges: (v) => isObject(v) && Object.values(v).every((s) => STATUSES.includes(s)),
   roles: listOf((r) => r === 'air' || r === 'ground'),
   tags: strings,
   sources: strings,
