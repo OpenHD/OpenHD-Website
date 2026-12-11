@@ -1,5 +1,6 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import clsx from 'clsx';
+import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import styles from './Downloads.module.css';
 import {compareVersions, Device, DownloadsData, formatDate, formatSize, Image, ImageRelease} from './data';
 import {CopyButton, ManufacturerIcon} from './parts';
@@ -104,6 +105,11 @@ export default function ImageBrowser({data}: {data: DownloadsData}) {
   const [maker, setMaker] = useState<string>('all');
   const [selected, setSelected] = useState<string | null>(null);
   const [showOlder, setShowOlder] = useState(false);
+  // The board ids are anchors other pages link to (the hardware catalog); tell the build's link check about them
+  const brokenLinks = useBrokenLinks();
+  for (const b of boards) brokenLinks.collectAnchor(`board-${b.device.slug}`);
+  // A link to a board without a stable image says so, instead of quietly showing another board
+  const [missing, setMissing] = useState<string | null>(null);
   const detail = useRef<HTMLDivElement>(null);
 
   // Links like /downloads#board-rock5b open that board: once per link, also when the board only comes with Igor's answer
@@ -111,21 +117,38 @@ export default function ImageBrowser({data}: {data: DownloadsData}) {
   useEffect(() => {
     const fromHash = () => {
       const hash = window.location.hash;
-      if (hash === handledHash.current) return;
       const slug = hash.match(/^#board-(.+)$/)?.[1];
-      if (!slug) {
-        handledHash.current = hash;
+      if (hash === handledHash.current) {
+        // Fresher data without the linked board: say so instead of quietly showing another one
+        if (slug && !boards.some((b) => b.device.slug === slug)) {
+          handledHash.current = null;
+          setMissing(slug);
+        }
         return;
       }
-      if (!boards.some((b) => b.device.slug === slug)) return; // maybe in fresher data
+      if (!slug) {
+        handledHash.current = hash;
+        setMissing(null);
+        return;
+      }
+      if (!boards.some((b) => b.device.slug === slug)) {
+        setMissing(slug); // maybe in fresher data: not marked as handled
+        return;
+      }
       handledHash.current = hash;
+      setMissing(null);
       setMaker('all');
       setSelected(slug);
       document.getElementById('images')?.scrollIntoView({block: 'start'});
     };
+    // Back/forward or a new link is a new request, even to a hash handled before
+    const onHashChange = () => {
+      handledHash.current = null;
+      fromHash();
+    };
     fromHash();
-    window.addEventListener('hashchange', fromHash);
-    return () => window.removeEventListener('hashchange', fromHash);
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
   }, [boards]);
 
   // A filter whose boards are gone after a refresh falls back to all boards
@@ -138,6 +161,7 @@ export default function ImageBrowser({data}: {data: DownloadsData}) {
     setShowOlder(false);
     window.history.replaceState(null, '', `#board-${slug}`);
     handledHash.current = `#board-${slug}`;
+    setMissing(null);
     // On narrow screens the details are below the list
     if (window.matchMedia('(max-width: 996px)').matches) {
       requestAnimationFrame(() => detail.current?.scrollIntoView({behavior: 'smooth', block: 'start'}));
@@ -152,6 +176,11 @@ export default function ImageBrowser({data}: {data: DownloadsData}) {
 
   return (
     <div className={styles.browser}>
+      {missing && (
+        <p className={styles.missingBoard} role="status">
+          There is no stable image for {data.catalog.devices.find((d) => d.slug === missing)?.name ?? `“${missing.slice(0, 60)}”`} right now. Pick your board below, or ask in the community for test builds.
+        </p>
+      )}
       <div className={styles.makerFilter} role="toolbar" aria-label="Filter by manufacturer">
         <button type="button" aria-pressed={activeMaker === 'all'} className={styles.chip} onClick={() => setMaker('all')}>
           All boards <span className={styles.chipCount}>{boards.length}</span>
@@ -168,7 +197,8 @@ export default function ImageBrowser({data}: {data: DownloadsData}) {
       <div className={styles.browserGrid}>
         <ul className={styles.boardList} aria-label="Boards">
           {visible.map((b) => (
-            <li key={b.device.slug}>
+            // The id makes /downloads#board-<slug> a real anchor (the hardware catalog links to it)
+            <li key={b.device.slug} id={`board-${b.device.slug}`}>
               <button
                 type="button"
                 className={styles.boardButton}

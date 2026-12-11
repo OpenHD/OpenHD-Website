@@ -32,6 +32,7 @@ const sidebars: SidebarsConfig = {
       type: 'category',
       label: 'Hardware',
       items: [
+        {type: 'link', label: 'Hardware catalog', href: '/hardware'},
         'hardware/first-time-setup',
         {
           type: 'category',

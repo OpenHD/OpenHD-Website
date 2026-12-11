@@ -261,6 +261,8 @@ const config: Config = {
   plugins: [
     // Release data for /downloads from Igor (falls back to src/data/igor-downloads.snapshot.json)
     require.resolve('./plugins/igor-downloads-plugin.js'),
+    // Hardware catalog /hardware from github.com/OpenHD/hardware (falls back to src/data/hardware.snapshot.json)
+    require.resolve('./plugins/hardware-plugin.js'),
     [
       '@easyops-cn/docusaurus-search-local',
       {
@@ -364,6 +366,11 @@ const config: Config = {
           sidebarId: 'tutorialSidebar',
           position: 'left',
           label: 'Documentation',
+        },
+        {
+          to: '/hardware',
+          label: 'Hardware',
+          position: 'left',
         },
         {
           to: '/downloads',

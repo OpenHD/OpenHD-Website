@@ -1,6 +1,7 @@
 name: Refresh downloads
 
-# /downloads lists what Igor (the OpenHD release server) offers. The page asks Igor again in the
+# /downloads lists what Igor (the OpenHD release server) offers, /hardware what the hardware
+# database (github.com/OpenHD/hardware) holds. The page asks Igor again in the
 # browser, but the built page should not fall behind either: when Igor's data differs from what a
 # deployed site was built with, this rebuilds that branch with the normal Build & Deploy workflow.
 #
@@ -51,14 +52,25 @@ jobs:
             return 1
           }
           check() {
-            local branch=$1 url=$2
-            state=$(node scripts/downloads-changed.js "$url") || { echo "::warning::Igor or the deployed $branch site not readable, $branch left as it is"; return 0; }
-            echo "$branch: $state"
-            [ "$state" = changed ] || return 0
+            local branch=$1 site=$2
+            # Either check failing only skips its own signal: an Igor outage does not hold back hardware updates
+            state=$(node scripts/downloads-changed.js "$site/downloads-data.json") || { echo "::warning::Igor or the deployed $branch downloads not readable"; state=unreadable; }
+            # The hardware catalog: rebuild when the hardware database has a newer commit
+            hardware=$(node scripts/hardware-changed.js "$site/hardware-data.json") || { echo "::warning::Hardware database or the deployed $branch catalog not readable"; hardware=unchanged; }
+            echo "$branch: downloads $state, hardware $hardware"
+            [ "$state" = changed ] || [ "$hardware" = changed ] || return 0
+            # Without Igor the build would publish the downloads snapshot from the repo instead of what is live: wait for Igor.
+            # require_live_data also fails the build if Igor or the hardware database stops answering after this check.
+            [ "$state" = unreadable ] && { echo "::warning::Hardware changed but Igor is not readable, $branch is refreshed next time"; return 0; }
             idle || { echo "::warning::Deploys still running, $branch is refreshed next time"; return 0; }
-            gh workflow run deploy.yml --ref "$branch"
+            # A branch whose deploy.yml does not know require_live_data yet rejects the dispatch: warn and go on with the
+            # next branch; no retry without the input, that build could publish a snapshot
+            gh workflow run deploy.yml --ref "$branch" -f require_live_data=true || {
+              echo "::warning::$branch did not accept the refresh (its deploy.yml needs the require_live_data input), not refreshed"
+              return 0
+            }
             # Let it show up before the next check looks for running deploys
             sleep 20
           }
-          check production https://openhdfpv.org/downloads-data.json
-          check main https://openhdfpv.org/staging/downloads-data.json
+          check production https://openhdfpv.org
+          check main https://openhdfpv.org/staging
