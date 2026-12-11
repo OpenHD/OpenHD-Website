@@ -222,3 +222,23 @@ test('REQUIRE_LIVE_DATA turns the snapshot fallback into a failed build', async 
     expect(r.stderr).toContain('REQUIRE_LIVE_DATA');
   }
 });
+
+test('guide links follow slug and id front matter to pages the build has', () => {
+  const root = path.join(__dirname, '..');
+  const docs = new Set<string>();
+  for (const dir of ['docs', 'versioned_docs/version-3.0']) {
+    const walk = (d: string): void => {
+      for (const f of fs.readdirSync(path.join(root, dir, d), {withFileTypes: true})) {
+        if (f.isDirectory()) walk(`${d}/${f.name}`);
+        else if (/\.mdx?$/.test(f.name)) docs.add(`${d}/${f.name.replace(/\.mdx?$/, '')}`);
+      }
+    };
+    walk('/hardware');
+  }
+  expect(plugin.docLinks('/hardware/first-time-setup').find((l: any) => l.line === '3.0')?.to).toBe('/albatross/first-link');
+  for (const doc of docs) {
+    for (const link of plugin.docLinks(doc)) {
+      expect(fs.existsSync(path.join(root, 'build', link.to, 'index.html')) || fs.existsSync(path.join(root, 'build', `${link.to}.html`)), `${doc} -> ${link.to}`).toBe(true);
+    }
+  }
+});

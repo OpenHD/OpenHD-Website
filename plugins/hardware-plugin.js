@@ -115,13 +115,23 @@ function safeUrl(url) {
 }
 
 /** Which docs versions have the guide an entry points to */
+// The public route of a doc: the file path, unless its front matter sets slug or id (Docusaurus rules for both)
+function docRoute(file, docPath) {
+  const front = fs.readFileSync(file, 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? '';
+  const field = (name) => front.match(new RegExp(`^${name}:\\s*['"]?([^'"\\r\\n]+?)['"]?\\s*$`, 'm'))?.[1];
+  const dir = path.posix.dirname(docPath);
+  const slug = field('slug');
+  if (slug) return slug.startsWith('/') ? slug : path.posix.join(dir, slug);
+  const id = field('id');
+  return id ? path.posix.join(dir, id) : docPath;
+}
+
 function docLinks(docPath) {
   if (typeof docPath !== 'string' || !/^\/[A-Za-z0-9/_.-]+$/.test(docPath) || docPath.includes('..')) return [];
-  return DOC_VERSIONS.filter((v) => ['.md', '.mdx'].some((ext) => fs.existsSync(path.join(SITE, v.dir, docPath + ext)))).map((v) => ({
-    line: v.line,
-    label: v.label,
-    to: v.prefix + docPath,
-  }));
+  return DOC_VERSIONS.flatMap((v) => {
+    const file = ['.md', '.mdx'].map((ext) => path.join(SITE, v.dir, docPath + ext)).find((f) => fs.existsSync(f));
+    return file ? [{line: v.line, label: v.label, to: (v.prefix + docRoute(file, docPath)).replace(/\/+$/, '') || '/'}] : [];
+  });
 }
 
 const imageUrl = (file, base) => (typeof file === 'string' && /^images\/[a-z0-9-]+\/[A-Za-z0-9._-]+$/.test(file) ? `${base}/${file}` : null);
@@ -237,6 +247,7 @@ module.exports.loadHardware = loadHardware;
 module.exports.HARDWARE_URL = HARDWARE_URL;
 module.exports.safeUrl = safeUrl;
 module.exports.KINDS = KINDS;
+module.exports.docLinks = docLinks;
 
 if (require.main === module) {
   loadHardware()
