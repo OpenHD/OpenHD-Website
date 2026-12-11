@@ -296,11 +296,20 @@ for (const [prefix, line, pages] of [['', 'Evo 2.6', {...OLD_ROWS, ...EVO_ONLY}]
 
 test('the camera docs keep the overlays and the Radxa adapter note', async ({page}, info) => {
   test.skip(info.project.name !== 'desktop', 'content check, once is enough');
+  // Each camera's own row must show its overlay (the old table's Overlay column)
+  const overlays: Record<string, string> = {
+    'SkyMaster HDR': 'libcamera_imx708', 'SkyVision Pro': 'libcamera_imx519', 'IMX477M Mini': 'libcamera_imx477', 'Arducam IMX477 Mini': 'libcamera_imx477',
+    'IMX519 MINI': 'libcamera_imx519', 'STARVIS IMX290': 'libcamera_imx290', 'STARVIS IMX327': 'libcamera_imx327', 'STARVIS IMX462': 'libcamera_imx462',
+    'VEYE IMX 327E': 'veye_cam2m', 'Camera V1': 'MMAL', 'Camera V2': 'MMAL', 'Camera HQ': 'MMAL',
+  };
   for (const prefix of ['', '/albatross']) {
     await page.goto(`${prefix}/hardware/cameras`);
-    const text = (await page.locator('article table').allInnerTexts()).join('\n');
-    for (const overlay of ['libcamera_imx708', 'libcamera_imx519', 'libcamera_imx477', 'libcamera_imx290', 'libcamera_imx327', 'libcamera_imx462', 'veye_cam2m']) expect(text, `${prefix} ${overlay}`).toContain(overlay);
+    for (const [name, overlay] of Object.entries(overlays)) {
+      const row = page.locator('article table').first().locator('tbody tr').filter({hasText: name});
+      await expect(row, `${prefix} ${name}`).toHaveCount(1);
+      await expect(row, `${prefix} ${name}`).toContainText(overlay);
+    }
     await page.goto(`${prefix}/hardware/cameras/radxa-cameras`);
-    await expect(page.locator('article blockquote')).toContainText('IMX462 B0333');
+    for (const camera of ['IMX219', 'IMX462 B0333', 'IMX708 B0310']) await expect(page.locator('article blockquote'), `${prefix} ${camera}`).toContainText(camera);
   }
 });
