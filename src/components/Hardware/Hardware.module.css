@@ -656,3 +656,40 @@
     flex: 1 1 45%;
   }
 }
+
+/* ---------- <HardwareTable> in the docs ---------- */
+
+.docTable {
+  margin: 0 0 1.5rem;
+  --hw-good-bg: #dff5e7;
+  --hw-good: #11643a;
+  --hw-ok-bg: #e2f1fb;
+  --hw-ok: #0b5a87;
+  --hw-test-bg: #fdf1d8;
+  --hw-test: #7a4b00;
+  --hw-limit-bg: #fde8e1;
+  --hw-limit: #8f2d12;
+  --hw-none-bg: #eceff2;
+  --hw-none: #46525d;
+}
+:global([data-theme='dark']) .docTable {
+  --hw-good-bg: rgba(46, 190, 110, 0.16);
+  --hw-good: #8be0b0;
+  --hw-ok-bg: rgba(0, 166, 242, 0.16);
+  --hw-ok: #9fd8f7;
+  --hw-test-bg: rgba(240, 170, 40, 0.16);
+  --hw-test: #f4cd84;
+  --hw-limit-bg: rgba(240, 100, 60, 0.16);
+  --hw-limit: #f6ae97;
+  --hw-none-bg: rgba(255, 255, 255, 0.07);
+  --hw-none: #b7c4cf;
+}
+.docTable table {
+  margin-bottom: 0.4rem;
+}
+.tableCaption,
+.tableEmpty {
+  font-size: 0.85rem;
+  color: var(--ifm-color-emphasis-700);
+  margin: 0;
+}

@@ -200,6 +200,12 @@ function cardOf(item) {
   return {...card, maker: item.maker, image: item.images[0] ?? null, target: item.target};
 }
 
+/** What the docs tables can show: everything but long texts and the detail-page extras */
+function tableRowOf(item) {
+  const {notes, sources, images, related, edit, docLinks, kindLabel, aliases, summary, warnings, ...row} = item;
+  return {...row, chipsetName: related.chipset?.name ?? null};
+}
+
 async function loadHardware(base = HARDWARE_URL) {
   const hw = await getJson(`${base}/hardware.json`);
   if (!wellFormed(hw)) throw new Error('the hardware database answered with data this site cannot render');
@@ -229,6 +235,8 @@ module.exports = function hardwarePlugin(context) {
       const {data} = content;
       const meta = {commit: data.commit, generated: data.generated, license: data.license, repo: data.repo, kinds: data.kinds, lines: data.lines, origin: content.origin};
       const catalog = await actions.createData('catalog.json', JSON.stringify({...meta, items: data.items.map(cardOf)}));
+      // For <HardwareTable> in the docs (imported as @generated/hardware-catalog/default/tables.json)
+      await actions.createData('tables.json', JSON.stringify({lines: data.lines, items: data.items.map(tableRowOf)}));
       actions.addRoute({path: route('/hardware'), component: '@site/src/components/Hardware/CatalogPage.tsx', modules: {catalog}, exact: true});
       for (const item of data.items) {
         const entry = await actions.createData(`${item.kind}-${item.id}.json`, JSON.stringify({...meta, item}));

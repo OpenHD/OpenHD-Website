@@ -22,18 +22,9 @@ The below link explains how the video quality is impacted under different scenar
 
 #### Antenna Hardware
 
-| Brand | Antenna | Polarization | Frequency GHz | Link \* |
-| :--- | :--- | :--- | :--- | :--- |
-| DYI | PCB Maple | Omni Vertical | 5.2-5.3 | OpenHD maple leaf PCB 3dB |
-| Maple | Flat Panel FY-05A | Directional Vertical | 5.8 | [Maple leaf 14dB](https://aliexpress.com/item/1005002007469173.html) |
-| Maple | Planar Antenna | Directional Vertical | 5.8 | [Planar 17dB - Aliexpress](https://aliexpress.com/item/32989509234.html) |
-| Interline | Panel | Directional Vertical | 5.8 | [IP-G23-F5258-HV](https://interline.pl/antennas/PANEL-23-5.2-5.8GHz) |
-| uuustore | Flat Panel Antenna | Directional Vertical | 5.8 | [23dB Flat Panel Antenna - Aliexpress](https://de.aliexpress.com/item/2020415914.html?spm=a2g0o.productlist.0.0.39846db3fR96Ke&algo_pvid=8beb6030-48f5-490c-b558-2b6aec776e76&algo_exp_id=8beb6030-48f5-490c-b558-2b6aec776e76-1) |
-| Aomway | Biquad | Directional Vertical | 5.8 | [Biquad Dual Diamond - Getfpv](https://www.getfpv.com/aomway-biquad-sma-5-8ghz-dual-diamond-directional-antenna.html) |
-| DYI | Biquad Yagi Antenna | Directional | 2.4 |  [Thingiverse](https://www.thingiverse.com/thing:1720696) - [Diquad antenna calculator](https://www.changpuak.ch/electronics/bi_quad_antenna_designer.php) |
-| DYI | PCB patch array | Directional | 2.4 / 5.8 | [Kent Electronics](http://www.wa5vjb.com/products6.html) |
+<HardwareTable kind="antenna" columns={['maker', 'name', 'polarization', 'band', 'gain', 'buy']} />
 
-\*Links are only for reference purposes. It will be added more as users report, check the connector type in order to make sure it will fit to your wifi card.
+Links are only for reference. More are added as users report them; check the connector type in order to make sure it will fit to your wifi card.
 
 ####
 

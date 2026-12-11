@@ -47,12 +47,16 @@ Here are brief descriptions of individual cameras mentioned earlier. Carefully r
 
 #### Hti-301
 
+
+Specs and status: [catalog entry](/hardware/camera/hti-301).
 A high-quality thermal camera with 384x288 resolution, a large germanium lens, and a 25Hz frame rate. Though more expensive, its thermal performance is excellent. These cameras work as regular webcams, requiring no special driver.
 
 ![Hti-301 Thermal Camera](/img/assets/hti-301.jpg)
 
 #### FLIR Boson 320
 
+
+Specs and status: [catalog entry](/hardware/camera/flir-boson-320).
 A 320x256 thermal imager core with a 60Hz frame rate. Expensive but equipped with Germanium lenses. Primarily designed for integration in larger camera systems or drones. Requires an appropriate connection board. Export controlled due to the high frame rate.
 
 ![FLIR Boson 320 Thermal Core](/img/assets/flir-boson-320.jpg)
