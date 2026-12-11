@@ -4,9 +4,9 @@
 Single Board Computers are little computer's like the Raspberry Pi, which are build to run computing tasks efficiently and without additional components. For the sake of simplicity we also include X86-Computers to that definition, even if they aren't sbc's at all.
 :::
 
-Starting with the evo releases OpenHD managed the step to be less platform independend, which means that we not only support the RaspberryPi, but can be used on multiple platforms. 
+Starting with the Evo releases OpenHD became less platform dependent, which means that we not only support the RaspberryPi, but can be used on multiple platforms. 
 
-Currently OpenHD supports : X86,RPI,Rock5 and our Custom Hardware.
+OpenHD supports Raspberry Pi, Radxa, x86 and our own hardware. Every supported board, with its status per OpenHD version, is in the [hardware catalog](/hardware?kind=board).
 
 Our [custom Hardware](custom-hardware.md) will allow the low latency features so many users requested, while also giving superb image quality and size.
 

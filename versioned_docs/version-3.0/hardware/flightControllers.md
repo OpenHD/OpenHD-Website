@@ -18,14 +18,9 @@ OpenHD supports a range of flight controllers through MavLink integration, with 
 
 For the best experience with OpenHD, flight controllers with an F405 or better chipset are recommended due to their processing power and compatibility with OpenHD features. These controllers are well-suited to provide a seamless integration between OpenHD and your aircraft.
 
-| Flight controllers   |
-| --------------       |
-| [Speedybee F405 Wing](https://www.speedybee.com/speedybee-f405-wing-app-fixed-wing-flight-controller/) |
-| [SpeedyBee F405 Mini BLS 35A 20x20 Stack](https://www.speedybee.com/speedybee-f405-mini-bls-35a-20x20-stack/) |
-| [Mateksys F405-WTE](http://www.mateksys.com/?portfolio=f405-wte) |
-| [Mateksys H743-Wing](http://www.mateksys.com/?portfolio=h743-wing-v2)
+<HardwareTable kind="flight-controller" columns={['name', 'mcu', 'vendor_link']} />
 
-*this is not complete, just shows FC's that are commonly used.
+This list is not complete; it shows flight controllers that are commonly used.
 
 
 ## Choosing the Right Flight Controller

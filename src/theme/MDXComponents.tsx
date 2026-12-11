@@ -2,6 +2,7 @@ import React from 'react';
 import type {ComponentProps} from 'react';
 import MDXComponents from '@theme-original/MDXComponents';
 import ExecutionEnvironment from '@docusaurus/ExecutionEnvironment';
+import HardwareTable from '@site/src/components/Hardware/HardwareTable';
 
 /**
  * Smart image component for OpenHD.
@@ -39,4 +40,6 @@ function ImgWithOptimization(props: ComponentProps<'img'>) {
 export default {
   ...MDXComponents,
   img: ImgWithOptimization,
+  // Tables filled from the hardware database, usable in every docs page
+  HardwareTable,
 };

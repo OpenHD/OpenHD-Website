@@ -8,7 +8,4 @@ Since Nvidia refused to update the Jetson SBC's at all and their software is tot
 
 Previously Supported Jetson-SBC's
 
-| SBC                                   | 
-| ------------------------------------- |
-| Jetson Nano 2GB                       |
-| Jetson Nano 4GB                       |
+<HardwareTable kind="board" where={{maker: 'nvidia', lifecycle: 'discontinued'}} columns={['name', 'roles']} />

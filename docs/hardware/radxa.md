@@ -4,30 +4,21 @@ The Radxa Single Board Computers (SBCs) are highly capable devices that offer si
 
 However, it's important to note that the software development for Radxa SBCs is currently in its early stages. We recommend using them primarily on the ground where hardware decoding support is only partially functional. Despite this limitation, the performance is still superior to that of the Raspberry Pi.
 
-At present, there is only one camera available for Radxa SBCs, namely the IMX415, which may not meet the requirements of OpenHD. To address this limitation, we are actively collaborating with Arducam to develop and offer better camera options for Radxa SBCs.
+Camera support on Radxa is limited. There is an initial pipeline for the Radxa IMX415, but it may not meet the requirements of OpenHD. We are working with Arducam on better camera options; see [Radxa cameras](cameras/radxa-cameras.md) for the current state.
 
-For it there is a initial pipeline included, but it may not function well. We're also working on a HDMI pipeline and the integration for this. But keep in mind that only the Rock5B does have this functionality.
+An HDMI input pipeline is in progress; only the ROCK 5B has HDMI input.
 
-In the near future, we have plans to introduce support for the newest camera module from Arducam, the IMX462.
-
-## Currently Supported Radxa SBCs
+## Supported Radxa boards
 
 The following Radxa SBC models are currently supported:
 
-| SBC                   | 
-| --------------------- |
-| Radxa Rock5B          |
-| Radxa Rock5A          |
+<HardwareTable kind="board" where={{maker: 'radxa', status: ['recommended', 'supported']}} columns={['name', 'soc', 'roles', 'status']} />
 
 The following Radxa SBC models are currently being worked on:
 
-| SBC                   | 
-| --------------------- |
-| Radxa CM3             |
-| Core3566*             |
-| Radxa Zero3W          |
+<HardwareTable kind="board" where={{maker: 'radxa', status: 'experimental'}} columns={['name', 'soc', 'status']} />
 
-*not technically radxa but we run radxa software on that board, it's also not the best working board, so it may take a lot of time until it is perfectly supported
+The Core3566 is not technically a Radxa board, but it runs the Radxa software. It is also not the best working board, so it may take a long time until it is fully supported.
 
 ## Radxa Zero3W pins
 Even 7 keys mapped to GPIO pins, only Right/Left/Up/Down needed for joystick navigation.

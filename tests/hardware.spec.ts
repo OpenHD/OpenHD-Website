@@ -110,7 +110,7 @@ test('the docs sidebar and the navbar lead to the catalog', async ({page}, info)
   await page.goto('/hardware/wifi-adapters');
   if (info.project.name === 'desktop') {
     await expect(page.getByRole('link', {name: 'Hardware', exact: true}).first()).toHaveAttribute('href', /\/hardware$/);
-    await expect(page.getByRole('link', {name: 'Hardware catalog'})).toHaveAttribute('href', /\/hardware$/);
+    await expect(page.locator('.theme-doc-sidebar-container').getByRole('link', {name: 'Hardware catalog'})).toHaveAttribute('href', /\/hardware$/);
   }
 });
 
@@ -263,3 +263,33 @@ test('a linked board that Igor\'s live answer no longer has is shown as missing,
   release();
   await expect(page.getByRole('status').filter({hasText: 'no stable image'})).toBeVisible();
 });
+// Every row of the hand-written tables the docs had before they read the catalog.
+const OLD_ROWS: Record<string, string[]> = {
+  'wifi-adapters': ['AWUS036ACH', 'BLM8812EU', 'USB-AC56', 'Taobao', 'AWUS1900', 'U12', 'Cudy', 'Aigital', 'COMFAST', 'DWA-182', 'T3U Plus', 'T3U', 'A6100'],
+  cameras: ['IMX708', 'SkyVision', 'IMX477M', 'OV5647', 'IMX219', 'HQ', 'IMX477 Mini', 'IMX462', 'IMX519', 'IMX290', 'IMX327', '327E', 'IMX307',
+    'Hti-201', 'Hti-301', 'T2', 'Boson 320', 'Boson 640', 'HC100F', 'C779', 'C790'],
+  'cameras/radxa-cameras': ['IMX219', 'IMX415', 'IMX462', 'IMX708'],
+  antennas: ['Maple', 'FY-05A', 'Planar', 'Interline', 'uuustore', 'Biquad', 'Yagi', 'patch'],
+  flightControllers: ['F405 Wing', 'F405 Mini', 'F405-WTE', 'H743'],
+  discontinued: ['Pi 1', 'Compute Module 1', 'Zero', 'Zero W', 'Nano 2GB', 'Nano 4GB'],
+  jetson: ['Nano 2GB', 'Nano 4GB'],
+};
+const NO_STATUS = ['antennas', 'flightControllers', 'discontinued', 'jetson'];
+const EVO_ONLY: Record<string, string[]> = {
+  raspberry: ['Compute Module 4', '4B', '3B+', '3B', '3B mini', '3A', 'Compute Module 3+', '2B v1.2', '3A+', 'Zero 2'],
+  radxa: ['Rock 5B', 'Rock 5A', 'CM3', 'Core3566', 'Zero 3W'],
+};
+
+for (const [prefix, line, pages] of [['', 'Evo 2.6', {...OLD_ROWS, ...EVO_ONLY}], ['/albatross', 'Albatross 3.0', OLD_ROWS]] as const) {
+  test(`docs tables ${prefix || '/'} keep every old row and show the ${line} status`, async ({page}, info) => {
+    test.skip(info.project.name !== 'desktop', 'content check, once is enough');
+    for (const [doc, names] of Object.entries(pages)) {
+      await page.goto(`${prefix}/hardware/${doc}`);
+      const tables = page.locator('article table');
+      await expect(tables.first(), doc).toBeVisible();
+      const text = (await tables.allInnerTexts()).join('\n').toLowerCase();
+      for (const name of names) expect(text, `${doc}: ${name}`).toContain(name.toLowerCase());
+      if (!NO_STATUS.includes(doc)) await expect(page.getByRole('columnheader', {name: `Status (${line})`}).first(), doc).toBeVisible();
+    }
+  });
+}

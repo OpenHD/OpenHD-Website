@@ -4,11 +4,4 @@ As OpenHD continues to evolve and introduce new features that require enhanced p
 
 The following Single Board Computer (SBC) models are no longer supported:
 
-| SBC                   | 
-| --------------------- |
-| Raspberry Pi 1        |
-| Raspberry Pi CM1      |
-| Raspberry Pi Zero     |
-| Raspberry Pi Zero W   |
-| Jetson Nano 2GB       |
-| Jetson Nano 4GB       |
+<HardwareTable kind="board" where={{lifecycle: 'discontinued'}} columns={['name', 'maker']} />

@@ -1,37 +1,20 @@
 # Raspberry Pi
 
-Supported Raspberry's for the AirSBC in descending order from good to worse 
+## Air unit
 
-| SBC                                   |  Notes  |
-| ------------------------------------- | :-----: |
-| Raspberry Pi Compute Module CM4       |  1,2    |
-| Raspberry Pi 4B                       |         |
-| Raspberry Pi 3B+                      |         |
-| Raspberry Pi 3B                       |         |
-| Raspberry Pi 3B mini                  |         |
-| Raspberry Pi 3A                       |         |
-| Raspberry Pi Compute Module CM3+      |  1      |
-| Raspberry Pi 2B v1.2                  |         |
-| Raspberry Pi 3A+                      |         |
-| Raspberry Pi Zero 2                   |  3      |
+Raspberry Pi boards for the Air unit, from best to worst:
 
-Earlier Raspberrys might work, but can't be officially supported anymore.
+<HardwareTable kind="board" where={{maker: 'raspberry-pi', role: 'air'}} sort="ranking.air" columns={['name', 'status']} />
 
-1. Requires a dt-blob.bin file for your carrier board when used as AIR to support dual cameras at the moment, ask for help in Telegram
-2. Different carrier boards need different dt-blob.bin files, needs to be placed on the root of the SD-Card, if it differs from the ochin board-file
-3. The most widely used and cost/effective
+- **Compute Modules as Air:** dual cameras need a `dt-blob.bin` for your carrier board; ask for help in Telegram. Different carrier boards need different `dt-blob.bin` files. Place it in the root of the SD card if it differs from the OCHIN board file.
+- **Raspberry Pi Zero 2 W** is the most widely used and most cost-effective Air board.
 
-Supported Raspberry's for the GroundSBC in descending order from good to worse 
+## Ground station
 
-| SBC                                   |  Notes  |
-| ------------------------------------- | :-----: |
-| Raspberry Pi Compute Module CM4       |   1     |
-| Raspberry Pi 4B                       |         |
-| Raspberry Pi 3B+                      |         |
-| Raspberry Pi 3B                       |         |
-| Raspberry Pi Compute Module CM3+      |   1     |
+Raspberry Pi boards for the Ground station, from best to worst:
 
+<HardwareTable kind="board" where={{maker: 'raspberry-pi', role: 'ground'}} sort="ranking.ground" columns={['name', 'status']} />
 
-Earlier Raspberrys might work, but can't be officially supported anymore.
+- **Compute Modules as Ground:** the carrier board needs HDMI and (multiple) USB ports.
 
-1. Keep in mind, that your carrier board needs to support HDMI and needs (multiple) USB Ports to be used as Ground.
+Earlier Raspberry Pi models might work, but can't be officially supported anymore. See [discontinued hardware](discontinued.md).

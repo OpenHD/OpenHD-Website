@@ -8,12 +8,7 @@ As the Rock5 is a distinct platform and MIPI is not a plug-and-play system, we a
 
 Currently, the camera support is limited to:
 
-| Camera                   | Recommended | Notes |
-| ------------------------ | :---------: | :---: |
-| IMX219                   |             |   1   |
-| IMX415*                  |      *      |       |
-| Arducam IMX462 B0333     |      *      |   1   |
-| Arducam IMX708 B0310     |      *      |   1   |
+<HardwareTable kind="camera" where={{id: ['radxa-imx219', 'radxa-imx415', 'arducam-imx462-b0333', 'arducam-imx708-b0310']}} columns={['name', 'sensor', 'interface', 'status']} />
 
 
 > **Note 1**: There currently appears to be no compatible adapter or camera with this sensor available for the Rock5.
