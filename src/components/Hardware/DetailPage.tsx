@@ -31,8 +31,9 @@ export default function DetailPage({entry}: {entry: Meta & {item: Item}}): React
   const specs = (SPECS[item.kind] ?? []).map(([label, get]) => [label, get(item as unknown as Record<string, unknown>)] as const).filter(([, v]) => v);
   // Exactly when /downloads lists the board: same data (Igor live in the browser, the build's data before and as fallback),
   // a stable image for the target and a device row for it. Test builds are for invited testers.
-  const downloads = useDownloads();
   const targetId = item.target?.id;
+  // Only entries with a current download target ask Igor for its live answer
+  const downloads = useDownloads(!!targetId && !item.target?.archived);
   const hasImage =
     !!targetId && downloads.catalog.devices.some((d) => d.slug === targetId) && downloads.catalog.images.some((i) => i.device === targetId);
   const canDownload = hasImage && !item.target!.archived && item.lifecycle !== 'discontinued';

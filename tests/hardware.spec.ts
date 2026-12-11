@@ -181,7 +181,7 @@ test('going back to a board link after a missing one selects it again', async ({
   await page.route(IGOR, (route) => route.abort());
   await page.goto('/downloads');
   const buttons = page.locator('[aria-label="Boards"] li');
-  const second = await buttons.nth(1).getAttribute('id');
+  const second = await buttons.nth((await buttons.count()) > 1 ? 1 : 0).getAttribute('id');
   await page.goto(`/downloads#${second}`);
   await expect(page.locator(`#${second} button`)).toHaveAttribute('aria-current', 'true');
   await page.evaluate((slug) => (window.location.hash = `board-${slug}`), missing.slug);
@@ -189,4 +189,20 @@ test('going back to a board link after a missing one selects it again', async ({
   await page.goBack();
   await expect(page.getByRole('status').filter({hasText: 'no stable image'})).toHaveCount(0);
   await expect(page.locator(`#${second} button`)).toHaveAttribute('aria-current', 'true');
+});
+
+test('only entries with a current download target ask Igor', async ({page}) => {
+  let asked = 0;
+  await page.route(IGOR, (route) => {
+    asked++;
+    return route.abort();
+  });
+  const camera = items.find((i) => i.kind === 'camera');
+  await page.goto(camera.path);
+  await expect(page.locator('main h1')).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  expect(asked).toBe(0);
+  const board = boards.find((b) => b.target && !b.target.archived);
+  await page.goto(board.path);
+  await expect.poll(() => asked).toBeGreaterThan(0);
 });

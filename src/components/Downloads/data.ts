@@ -137,11 +137,13 @@ function publicOnly(data: any, igorUrl: string): Omit<DownloadsData, 'origin' | 
 }
 
 /** The data from the build first (also without JavaScript), then what Igor says now */
-export function useDownloads(): DownloadsData {
+/** What the build brought, replaced by Igor's live answer once it arrives; `live = false` skips the request */
+export function useDownloads(live = true): DownloadsData {
   const built = usePluginData('igor-downloads') as DownloadsData;
   const [data, setData] = useState<DownloadsData>(built);
 
   useEffect(() => {
+    if (!live) return undefined;
     const controller = new AbortController();
     fetch(`${built.igorUrl}/api/site/downloads`, {signal: controller.signal, headers: {Accept: 'application/json'}})
       .then((response) => (response.ok ? response.json() : Promise.reject(new Error(String(response.status)))))
@@ -155,7 +157,7 @@ export function useDownloads(): DownloadsData {
         // Keep what the build brought
       });
     return () => controller.abort();
-  }, [built.igorUrl]);
+  }, [built.igorUrl, live]);
 
   return data;
 }
