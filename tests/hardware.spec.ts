@@ -1,0 +1,112 @@
+import {test, expect, type Page} from '@playwright/test';
+import fs from 'fs';
+import path from 'path';
+
+// What the served build was made with (the hardware database at build time, or the snapshot)
+const built = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'build', 'hardware-data.json'), 'utf8'));
+const items: any[] = built.items;
+const boards = items.filter((i) => i.kind === 'board');
+const IGOR = `${(process.env.IGOR_URL || 'https://igor.openhdfpv.org').replace(/\/+$/, '')}/api/site/downloads`;
+
+async function noOverflow(page: Page) {
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+}
+
+test('the catalog lists every board still supported, discontinued ones on request', async ({page}) => {
+  await page.goto('/hardware');
+  const active = boards.filter((b) => b.lifecycle !== 'discontinued');
+  const cards = page.locator('main ul li a h2');
+  await expect(cards).toHaveCount(active.length);
+  for (const b of active) await expect(page.getByRole('heading', {name: b.name, exact: true})).toBeVisible();
+  await expect(page.getByText(`${active.length} boards`)).toBeVisible();
+
+  await page.getByLabel(/Show discontinued/).check();
+  await expect(cards).toHaveCount(boards.length);
+  await expect(page).toHaveURL(/old=1/);
+  await noOverflow(page);
+});
+
+test('search and kind live in the address, so links and reloads keep the view', async ({page}) => {
+  await page.goto('/hardware?kind=wifi');
+  await expect(page.getByRole('button', {name: /WiFi adapters/})).toHaveAttribute('aria-pressed', 'true');
+  await page.getByLabel(/Search WiFi adapters/).fill('8812bu');
+  const expected = items.filter((i) => i.kind === 'wifi' && i.chipset === 'rtl8812bu');
+  await expect(page.locator('main ul li a h2')).toHaveCount(expected.length);
+  await expect(page).toHaveURL(/kind=wifi&q=8812bu/);
+  await page.reload();
+  await expect(page.getByLabel(/Search WiFi adapters/)).toHaveValue('8812bu');
+  await expect(page.locator('main ul li a h2')).toHaveCount(expected.length);
+
+  await page.getByLabel(/Search WiFi adapters/).fill('no such thing 123');
+  await expect(page.getByText('Nothing matches')).toBeVisible();
+  await expect(page.getByRole('link', {name: 'Tell us about it'})).toHaveAttribute('href', /github\.com\/OpenHD\/hardware\/issues\/new\?template=hardware\.yml/);
+});
+
+test('ground stations only, the documented first choice on top', async ({page}) => {
+  await page.goto('/hardware?role=ground');
+  const ground = boards.filter((b) => b.lifecycle !== 'discontinued' && (b.roles ?? []).includes('ground'));
+  const cards = page.locator('main ul li a h2');
+  // The filter applies once the page has read the address
+  await expect(cards).toHaveCount(ground.length);
+  expect((await cards.allTextContents()).sort()).toEqual(ground.map((b) => b.name).sort());
+  const first = [...ground].filter((b) => b.support?.['2.6'] === 'recommended').sort((a, b) => (a.ranking?.ground ?? 99) - (b.ranking?.ground ?? 99))[0];
+  await expect(cards.first()).toHaveText(first.name);
+});
+
+test('every entry has its own page', async ({request}) => {
+  for (const i of items) {
+    const r = await request.get(i.path);
+    expect(r.status(), i.path).toBe(200);
+  }
+});
+
+test('a board page shows status per version, guides and the cameras for it', async ({page, request}) => {
+  const cm4 = items.find((i) => i.id === 'raspberry-pi-cm4');
+  await page.goto(cm4.path);
+  await expect(page.getByRole('heading', {level: 1, name: cm4.name})).toBeVisible();
+  await expect(page.locator('header').getByText(/^Evo 2\.6\s*Recommended$/)).toBeVisible();
+  await expect(page.locator('header').getByText(/^Albatross 3\.0\s*Not known yet$/)).toBeVisible();
+  for (const d of cm4.docLinks) {
+    const link = page.getByRole('link', {name: `Guide for ${d.label}`});
+    await expect(link).toBeVisible();
+    expect((await request.get((await link.getAttribute('href'))!)).status()).toBe(200);
+  }
+  for (const c of cm4.related.cameras.slice(0, 3)) await expect(page.getByRole('link', {name: c.name, exact: true})).toBeVisible();
+  await expect(page.getByText(/not checked again yet/)).toBeVisible();
+  await expect(page.getByRole('link', {name: 'Edit on GitHub'})).toHaveAttribute('href', 'https://github.com/OpenHD/hardware/edit/main/data/boards/raspberry-pi-cm4.yaml');
+  await noOverflow(page);
+});
+
+test('a board with a stable image links to it on the downloads page', async ({page}) => {
+  const downloads = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'build', 'downloads-data.json'), 'utf8'));
+  const withImage = new Set(downloads.catalog.images.map((i: any) => i.device));
+  const board = boards.find((b) => b.target && withImage.has(b.target.id) && b.lifecycle !== 'discontinued');
+  const without = boards.find((b) => b.target && !withImage.has(b.target.id) && b.lifecycle !== 'discontinued');
+  await page.route(IGOR, (route) => route.abort());
+  if (without) {
+    await page.goto(without.path);
+    await expect(page.getByText(`The downloads page has no stable image for ${without.target.name} yet.`)).toBeVisible();
+    await expect(page.getByRole('link', {name: /Download image/})).toHaveCount(0);
+  }
+  await page.goto(board.path);
+  await page.getByRole('link', {name: `Download image (${board.target.name})`}).click();
+  await expect(page).toHaveURL(new RegExp(`/downloads#board-${board.target.id}$`));
+  await expect(page.locator(`#board-${board.target.id} button`)).toHaveAttribute('aria-current', 'true');
+});
+
+test('warnings stand out, and pictures are credited', async ({page}) => {
+  const blm = items.find((i) => i.id === 'blm8812eu');
+  await page.goto(blm.path);
+  await expect(page.getByRole('note')).toContainText('No FCC or CE certification');
+  await expect(page.getByRole('img', {name: blm.images[0].alt})).toBeVisible();
+  await expect(page.getByText(/Picture: OpenHD website/)).toBeVisible();
+  await expect(page.getByRole('link', {name: blm.related.chipset.name})).toHaveAttribute('href', /\/hardware\/chipset\/rtl8812eu$/);
+});
+
+test('the docs sidebar and the navbar lead to the catalog', async ({page}, info) => {
+  await page.goto('/hardware/wifi-adapters');
+  if (info.project.name === 'desktop') {
+    await expect(page.getByRole('link', {name: 'Hardware', exact: true}).first()).toHaveAttribute('href', /\/hardware$/);
+    await expect(page.getByRole('link', {name: 'Hardware catalog'})).toHaveAttribute('href', /\/hardware$/);
+  }
+});

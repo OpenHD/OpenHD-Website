@@ -168,7 +168,8 @@ export default function ImageBrowser({data}: {data: DownloadsData}) {
       <div className={styles.browserGrid}>
         <ul className={styles.boardList} aria-label="Boards">
           {visible.map((b) => (
-            <li key={b.device.slug}>
+            // The id makes /downloads#board-<slug> a real anchor (the hardware catalog links to it)
+            <li key={b.device.slug} id={`board-${b.device.slug}`}>
               <button
                 type="button"
                 className={styles.boardButton}
