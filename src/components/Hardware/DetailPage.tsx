@@ -64,6 +64,16 @@ export default function DetailPage({entry}: {entry: Meta & {item: Item}}): React
                 ))}
                 {item.lifecycle !== 'active' && <LifecycleBadge lifecycle={item.lifecycle} />}
               </div>
+              {item.support_ranges && (
+                <div className={styles.versions}>
+                  <p className={styles.muted}>By version (the more specific entry wins):</p>
+                  <ul className={styles.badges}>
+                    {Object.entries(item.support_ranges).map(([range, status]) => (
+                      <li key={range}><StatusBadge status={status} prefix={range} /></li>
+                    ))}
+                  </ul>
+                </div>
+              )}
               {item.summary && <p className={styles.lead}>{item.summary}</p>}
               <div className={styles.actions}>
                 {canDownload && (

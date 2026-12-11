@@ -47,6 +47,8 @@ export interface Card {
   summary?: string;
   lifecycle: Lifecycle;
   support: Record<string, Status>;
+  /** Version ranges as written (e.g. "2.6.2", ">=2.6.3 <3.0"); only when a line's status hides detail */
+  support_ranges?: Record<string, Status>;
   roles?: string[];
   tags?: string[];
   verified: boolean;
