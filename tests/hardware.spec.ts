@@ -293,3 +293,14 @@ for (const [prefix, line, pages] of [['', 'Evo 2.6', {...OLD_ROWS, ...EVO_ONLY}]
     }
   });
 }
+
+test('the camera docs keep the overlays and the Radxa adapter note', async ({page}, info) => {
+  test.skip(info.project.name !== 'desktop', 'content check, once is enough');
+  for (const prefix of ['', '/albatross']) {
+    await page.goto(`${prefix}/hardware/cameras`);
+    const text = (await page.locator('article table').allInnerTexts()).join('\n');
+    for (const overlay of ['libcamera_imx708', 'libcamera_imx519', 'libcamera_imx477', 'libcamera_imx290', 'libcamera_imx327', 'libcamera_imx462', 'veye_cam2m']) expect(text, `${prefix} ${overlay}`).toContain(overlay);
+    await page.goto(`${prefix}/hardware/cameras/radxa-cameras`);
+    await expect(page.locator('article blockquote')).toContainText('IMX462 B0333');
+  }
+});

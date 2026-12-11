@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "license": "CC-BY-SA-4.0",
-  "generated": "2026-12-11T02:29:42+01:00",
-  "commit": "2b74090ec8fe5b8382bce33dd415f9905d7546f5",
+  "generated": "2026-12-11T07:22:27+01:00",
+  "commit": "f062122a73ddc7e5acfdf4d8dba5c692e0dc6464",
   "counts": {
     "manufacturers": 39,
     "targets": 25,
@@ -1813,12 +1813,13 @@
         "high_quality"
       ],
       "field_of_use": "Normal",
+      "driver": "libcamera_imx477",
       "boards": [
         "raspberry-pi-cm4",
         "raspberry-pi-4b",
         "raspberry-pi-3b-plus"
       ],
-      "notes": "libcamera_imx477 support. Compact version of HQ camera.",
+      "notes": "Compact version of HQ camera.",
       "lifecycle": "active",
       "support": {
         "2.6": "supported"
@@ -1908,13 +1909,14 @@
         "high_quality"
       ],
       "field_of_use": "HQ Mini, fixed focus",
+      "driver": "libcamera_imx519",
       "boards": [
         "raspberry-pi-cm4",
         "raspberry-pi-4b",
         "raspberry-pi-3b-plus"
       ],
       "part_number": "B0391",
-      "notes": "libcamera_imx519 support. High quality mini camera with fixed focus.",
+      "notes": "High quality mini camera with fixed focus.",
       "lifecycle": "active",
       "support": {
         "2.6": "supported"
@@ -2105,12 +2107,13 @@
         "ir_cut"
       ],
       "field_of_use": "Low Light",
+      "driver": "libcamera_imx290",
       "boards": [
         "raspberry-pi-cm4",
         "raspberry-pi-4b",
         "raspberry-pi-3b-plus"
       ],
-      "notes": "libcamera_imx290 support. Excellent low-light performance.",
+      "notes": "Excellent low-light performance.",
       "lifecycle": "active",
       "support": {
         "2.6": "supported"
@@ -2149,12 +2152,13 @@
         "ir_cut"
       ],
       "field_of_use": "Low Light",
+      "driver": "libcamera_imx327",
       "boards": [
         "raspberry-pi-cm4",
         "raspberry-pi-4b",
         "raspberry-pi-3b-plus"
       ],
-      "notes": "libcamera_imx327 support. Excellent low-light performance.",
+      "notes": "Excellent low-light performance.",
       "lifecycle": "active",
       "support": {
         "2.6": "supported"
@@ -2739,12 +2743,13 @@
         "low_light"
       ],
       "field_of_use": "Low Light",
+      "driver": "veye_cam2m",
       "boards": [
         "raspberry-pi-cm4",
         "raspberry-pi-4b",
         "raspberry-pi-3b-plus"
       ],
-      "notes": "veye_cam2m overlay support. Professional low-light camera.",
+      "notes": "Professional low-light camera.",
       "lifecycle": "active",
       "support": {
         "2.6": "supported"
