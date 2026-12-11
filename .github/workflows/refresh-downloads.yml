@@ -63,7 +63,12 @@ jobs:
             # require_live_data also fails the build if Igor or the hardware database stops answering after this check.
             [ "$state" = unreadable ] && { echo "::warning::Hardware changed but Igor is not readable, $branch is refreshed next time"; return 0; }
             idle || { echo "::warning::Deploys still running, $branch is refreshed next time"; return 0; }
-            gh workflow run deploy.yml --ref "$branch" -f require_live_data=true
+            # A branch whose deploy.yml does not know require_live_data yet rejects the dispatch: warn and go on with the
+            # next branch; no retry without the input, that build could publish a snapshot
+            gh workflow run deploy.yml --ref "$branch" -f require_live_data=true || {
+              echo "::warning::$branch did not accept the refresh (its deploy.yml needs the require_live_data input), not refreshed"
+              return 0
+            }
             # Let it show up before the next check looks for running deploys
             sleep 20
           }
