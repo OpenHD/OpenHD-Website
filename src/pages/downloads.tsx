@@ -45,6 +45,16 @@ export default function Downloads(): ReactNode {
               Watch the video, see the OSD and change settings from your phone or computer.
             </SectionHead>
             <AppsSection data={data} onHelpWanted={setHelpWanted} />
+            <p className={styles.dataNote}>
+              <i className="fab fa-windows" aria-hidden="true" />{' '}
+              <a href="https://github.com/OpenHD/OpenHD/blob/dev-release/docs/windows-ground.md">
+                Windows ground backend guide
+              </a>
+              {' · '}
+              <a href="https://github.com/OpenHD/OpenHD/blob/dev-release/docs/code-signing.md">
+                Code signing policy
+              </a>
+            </p>
           </div>
         </section>
 

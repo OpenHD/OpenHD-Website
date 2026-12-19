@@ -509,6 +509,10 @@ const config: Config = {
               label: 'Privacy',
               to: '/privacy',
             },
+              {
+                label: 'Code signing policy',
+                href: 'https://github.com/OpenHD/OpenHD/blob/dev-release/docs/code-signing.md',
+              },
           ],
         },
         {
